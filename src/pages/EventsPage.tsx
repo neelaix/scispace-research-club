@@ -1,9 +1,10 @@
-import { ArrowRight, CalendarX2, Hourglass } from "lucide-react";
+import { ArrowRight, CalendarX2, Hourglass, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Layout } from "../components/Layout";
 import { PageHero } from "../components/PageHero";
 import { EventCard } from "../components/EventCard";
+import { QConnectInteractiveCard } from "../components/QConnectInteractiveCard";
 import { JoinSection } from "../components/JoinSection";
 import { SectionHeading } from "../components/SectionHeading";
 import { Reveal, Stagger, itemVariants } from "../components/Reveal";
@@ -46,7 +47,8 @@ function InitiativeCard({ event }: { event: ClubEvent }) {
 }
 
 export function EventsPage() {
-  // Q-Connect is an open 2nd event — details render on listing pages.
+  const qconnect = pastEvents.find((e) => e.id === "qconnect-2026");
+  const archiveEvents = pastEvents.filter((e) => e.id !== "qconnect-2026");
 
   return (
     <Layout>
@@ -61,22 +63,36 @@ export function EventsPage() {
         subtitle="Screenings, talks, workshops and discussions — every SciSpace event is designed to move you from watching to thinking, and from thinking to doing."
       />
 
-      {/* Upcoming — open research event */}
+      {/* Upcoming — next event announcement */}
       <section className="bg-white py-16 md:py-24">
         <div className="container-site">
           <SectionHeading
             eyebrow="Upcoming"
-            title="Second event — open for registration"
-            subtitle="Q-Connect 2026 — our research-focused deep-dive into quantum computing."
+            title="Next event — to be announced"
+            subtitle="No event is currently open for registration. Q-Connect 2026 is complete and now lives in the archive with its highlights."
             align="left"
           />
-          <div className="mt-8 grid gap-6">
-            {upcomingEvents.map((ev) => (
-              <Reveal key={ev.id}>
-                <EventCard event={ev} />
-              </Reveal>
-            ))}
-          </div>
+          {upcomingEvents.length > 0 ? (
+            <div className="mt-8 grid gap-6">
+              {upcomingEvents.map((ev) => (
+                <Reveal key={ev.id}>
+                  <EventCard event={ev} />
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <Reveal delay={0.08}>
+              <div className="mt-10 grid place-items-center rounded-3xl border border-dashed border-brand-dark/15 bg-brand-canvas px-6 py-14 text-center">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand-blue-dark shadow-card">
+                  <Sparkles className="h-7 w-7" aria-hidden="true" />
+                </span>
+                <p className="mt-5 font-display text-xl font-semibold text-brand-dark">Next event to be announced</p>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-brand-dark/60">
+                  Q-Connect 2026 is complete and now lives in the archive below with its highlights. Join the club to hear about the next session first.
+                </p>
+              </div>
+            </Reveal>
+          )}
         </div>
       </section>
 
@@ -118,7 +134,7 @@ export function EventsPage() {
           <SectionHeading
             eyebrow="Past events"
             title="The archive"
-            subtitle="We only record what actually happened. Interstellar (Episode 01) opened the journey — the archive grows with every event."
+            subtitle="We only record what actually happened. Interstellar opened the journey and Q-Connect 2026 took it quantum — explore the Q-Connect highlights below."
             align="left"
           />
           {pastEvents.length === 0 ? (
@@ -131,16 +147,23 @@ export function EventsPage() {
                   No past events yet
                 </p>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-brand-dark/60">
-                  The archive fills up as we run screenings, talks and workshops — Interstellar is already recorded below.
+                  The archive fills up as we run screenings, talks and workshops.
                 </p>
               </div>
             </Reveal>
           ) : (
-            <Stagger className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {pastEvents.map((ev) => (
-                <InitiativeCard key={ev.id} event={ev} />
-              ))}
-            </Stagger>
+            <>
+              {qconnect && (
+                <Reveal delay={0.08} className="mt-10">
+                  <QConnectInteractiveCard />
+                </Reveal>
+              )}
+              <Stagger className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {archiveEvents.map((ev) => (
+                  <InitiativeCard key={ev.id} event={ev} />
+                ))}
+              </Stagger>
+            </>
           )}
         </div>
       </section>

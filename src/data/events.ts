@@ -23,7 +23,11 @@ export interface ClubEvent {
   detailPath?: string;
 }
 
-export const upcomingEvents: ClubEvent[] = [
+export const upcomingEvents: ClubEvent[] = [];
+
+export const ongoingInitiatives: ClubEvent[] = [];
+
+export const pastEvents: ClubEvent[] = [
   {
     id: "qconnect-2026",
     series: "Q-Connect",
@@ -32,9 +36,8 @@ export const upcomingEvents: ClubEvent[] = [
     tags: ["Quantum Computing", "Research", "Emerging Technology"],
     description:
       "Q-Connect 2026 — our 2nd event and a research-focused session giving students exposure to quantum computing concepts and the Reference Quantum Computer at SRM - AP University. A concise, exciting deep-dive into Quantum Computing, Research, Emerging Technology and real student learning pathways.",
-    status: "upcoming",
-    badge: "Upcoming — Research Event",
-    registerUrl: "/qconnect/register",
+    status: "past",
+    badge: "Completed — Past Event",
     themes: [
       "Quantum Computing",
       "Research",
@@ -45,11 +48,6 @@ export const upcomingEvents: ClubEvent[] = [
     ],
     detailPath: "/qconnect",
   },
-];
-
-export const ongoingInitiatives: ClubEvent[] = [];
-
-export const pastEvents: ClubEvent[] = [
   {
     id: "research-reels-ep01",
     series: "Research Reels",

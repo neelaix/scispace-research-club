@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, Atom, BadgeCheck, CalendarDays, Clock, Cpu,
-  FlaskConical, MapPin, Sparkles, Ticket, Users,
+  FlaskConical, MapPin, Sparkles, Users,
 } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { Reveal } from "../components/Reveal";
@@ -14,7 +14,7 @@ const chips = [
   { icon: CalendarDays, label: QCONNECT.EVENT_DATE },
   { icon: Clock, label: QCONNECT.EVENT_TIME },
   { icon: MapPin, label: QCONNECT.EVENT_VENUE },
-  { icon: Ticket, label: `₹${QCONNECT.TICKET_PRICE}/person` },
+  { icon: BadgeCheck, label: "Completed" },
   { icon: Users, label: `${QCONNECT.MAX_PARTICIPANTS} seats` },
 ];
 
@@ -64,8 +64,8 @@ export function QConnectPage() {
   }, []);
 
   const seatLabel = seats
-    ? `${seats.seatsLeft} seats left`
-    : `${QCONNECT.MAX_PARTICIPANTS} seats`;
+    ? `${seats.registered}/${seats.capacity} registered`
+    : `${QCONNECT.MAX_PARTICIPANTS} seats capacity`;
 
   return (
     <Layout>
@@ -112,11 +112,11 @@ export function QConnectPage() {
                           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-300" />
                         </span>
                         <motion.span key={`${seats.registered}-${seats.seatsLeft}`} initial={{ scale: 1.2, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }}>
-                          {seats.registered}/{seats.capacity} registered · {seats.seatsLeft} seats left · ticket after verification
+                          {seats.registered}/{seats.capacity} registered · event completed
                         </motion.span>
                       </span>
                       )
-                    : `${QCONNECT.MAX_PARTICIPANTS} seats · manual UPI verification · ticket after verification`}
+                    : `${QCONNECT.MAX_PARTICIPANTS} seats capacity · event completed`}
                 </p>
               </div>
               {/* RIGHT — about beside poster */}
@@ -126,7 +126,7 @@ export function QConnectPage() {
                   animate={{ opacity: 1, y: 0 }}
                   className="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-cyan-200"
                 >
-                  <Atom className="h-4 w-4" /> SCISPACE RESEARCH CLUB · VIT-AP · EPISODE 02
+                  <Atom className="h-4 w-4" /> SCISPACE RESEARCH CLUB · VIT-AP · EPISODE 02 · COMPLETED
                 </motion.p>
                 <div className="mt-4 flex items-center gap-3">
                   <motion.img
@@ -140,7 +140,7 @@ export function QConnectPage() {
                     className="h-12 w-12 rounded-2xl object-contain ring-1 ring-cyan-300/30 md:h-16 md:w-16"
                   />
                   <p className="text-xs font-semibold uppercase tracking-[0.28em] text-amber-200/90">
-                    Research-Focused Event · Second Event
+                    Research-Focused Event · Completed
                   </p>
                 </div>
                 <div className="mt-3">

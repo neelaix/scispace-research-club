@@ -61,8 +61,8 @@ export const journeySteps: JourneyStep[] = [
     phase: "Phase 06",
     title: "Q-Connect 2026",
     description:
-      "Live now — our second event, a research session on the Reference Quantum Computer at SRM-AP University. Registrations are open.",
+      "Completed our second event — a research session on quantum computing and the Reference Quantum Computer at SRM-AP University. Highlights are now live.",
     icon: Atom,
-    status: "active",
+    status: "done",
   },
 ];

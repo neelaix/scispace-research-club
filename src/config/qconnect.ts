@@ -35,6 +35,9 @@ export const QCONNECT = {
   EVENT_PATH: "/qconnect",
   LOGO_PATH: "/qconnect/q.png",
   POSTER_PATH: "/qconnect/q.png",
+  // Drop event photos here as 01.jpg … 06.jpg — the highlights gallery picks
+  // them up automatically (missing files are hidden at runtime).
+  HIGHLIGHTS_PATH: "/qconnect-highlights",
   DESCRIPTION:
     "Q-Connect 2026 is a research-oriented session designed to give students exposure to quantum computing concepts and the Reference Quantum Computer at SRM - AP University. A concise, exciting deep-dive into Quantum Computing, Research, Emerging Technology and real student learning pathways.",
   THEMES: [
