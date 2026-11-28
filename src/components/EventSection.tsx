@@ -1,4 +1,11 @@
-import { ArrowUpRight, ArrowRight, CalendarDays, IndianRupee, Users } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  BadgeCheck,
+  CalendarDays,
+  IndianRupee,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { upcomingEvents, pastEvents } from "../data/events";
 import { ANIMATE } from "../config/animate";
@@ -6,6 +13,45 @@ import { SectionHeading } from "./SectionHeading";
 import { Reveal } from "./Reveal";
 import { InterstellarInteractiveCard } from "./InterstellarInteractiveCard";
 import { QConnectInteractiveCard } from "./QConnectInteractiveCard";
+
+type CompletedEventMeta = {
+  number: string;
+  title: string;
+  subtitle: string;
+};
+
+const completedMeta: Record<string, CompletedEventMeta> = {
+  "research-reels-ep01": {
+    number: "Event 01",
+    title: "Interstellar — A Journey Beyond Limits",
+    subtitle: "Space · Relativity · Exploration",
+  },
+  "qconnect-2026": {
+    number: "Event 02",
+    title: "Q-Connect 2026",
+    subtitle: "VIT-AP × SRM-AP · Reference Quantum Computer Research Visit",
+  },
+};
+
+function CompletedLabel({ meta }: { meta: CompletedEventMeta }) {
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="chip bg-brand-dark/8 text-brand-dark/70">{meta.number}</span>
+      <span className="chip bg-emerald-500/12 text-emerald-700">
+        <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+        COMPLETED
+      </span>
+      <div className="min-w-0">
+        <p className="font-display text-base font-semibold leading-tight text-brand-dark sm:text-lg">
+          {meta.title}
+        </p>
+        <p className="text-xs font-medium uppercase tracking-[0.16em] text-brand-dark/45">
+          {meta.subtitle}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export function EventSection() {
   const animate = upcomingEvents.find((e) => e.id === "animate-dominate-2026");
@@ -20,22 +66,21 @@ export function EventSection() {
           eyebrow="Events"
           title={
             <>
-              {animate ? (
-                <>Registration <span className="text-gradient-brand">now open</span></>
-              ) : (
-                <>Completed <span className="text-gradient-brand">event highlights</span></>
-              )}
+              Our Journey &amp;{" "}
+              <span className="text-gradient-brand">Completed Events</span>
             </>
           }
-          subtitle={
-            animate
-              ? "Our 3rd event, ANIMATE & DOMINATE 2026, is open for animator registration. Scroll down for Interstellar and Q-Connect 2026 highlights."
-              : "Interstellar and Q-Connect 2026 — both completed. Hover a poster to preview the highlights, then open the full gallery."
-          }
+          subtitle="Two events that shaped SciSpace — Interstellar opened the journey and Q-Connect 2026 took it quantum. Explore both, along with what's coming next."
         />
 
         {animate && (
           <Reveal delay={0.06} className="mt-10">
+            <p className="mb-3 flex flex-wrap items-center gap-3">
+              <span className="chip bg-brand-orange/12 text-brand-orange-dark">Upcoming</span>
+              <span className="font-display text-base font-semibold text-brand-dark sm:text-lg">
+                Next up — {animate.title}
+              </span>
+            </p>
             <article className="relative overflow-hidden rounded-3xl border border-brand-dark/8 bg-brand-dark text-white shadow-card-hover">
               <div
                 aria-hidden="true"
@@ -79,18 +124,32 @@ export function EventSection() {
           </Reveal>
         )}
 
-        <div className="mt-10 flex flex-col gap-6 md:gap-8">
-          {pastInterstellar && (
-            <Reveal delay={0.08} className="w-full">
-              <InterstellarInteractiveCard />
-            </Reveal>
-          )}
+        <div className="mt-14">
+          <div className="mb-6 flex flex-wrap items-center gap-3">
+            <span className="chip bg-emerald-500/12 text-emerald-700">
+              <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Completed
+            </span>
+            <h3 className="font-display text-xl font-semibold text-brand-dark sm:text-2xl">
+              Successfully conducted events
+            </h3>
+          </div>
 
-          {qconnect && (
-            <Reveal delay={0.14} className="w-full">
-              <QConnectInteractiveCard />
-            </Reveal>
-          )}
+          <div className="flex flex-col gap-6 md:gap-8">
+            {pastInterstellar && (
+              <Reveal delay={0.08} className="w-full">
+                <CompletedLabel meta={completedMeta["research-reels-ep01"]} />
+                <InterstellarInteractiveCard />
+              </Reveal>
+            )}
+
+            {qconnect && (
+              <Reveal delay={0.14} className="w-full">
+                <CompletedLabel meta={completedMeta["qconnect-2026"]} />
+                <QConnectInteractiveCard />
+              </Reveal>
+            )}
+          </div>
         </div>
 
         <Reveal delay={0.18} className="mt-8 text-center">
@@ -98,7 +157,7 @@ export function EventSection() {
             to="/events"
             className="group inline-flex items-center gap-2 font-semibold text-brand-blue-dark transition-colors hover:text-brand-orange-dark"
           >
-            See all events &amp; initiatives
+            Explore upcoming &amp; planned events
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </Reveal>
