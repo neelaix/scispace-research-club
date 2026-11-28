@@ -17,6 +17,12 @@ approval, Team ID generation and per-team Drive submission folders.
 - `approveTeam` — atomically allocates `TEAM-ANIM-2026-001…012` and creates
   `TEAM-ANIM-2026-XXX_<team-slug>` inside the submissions parent folder
 - `rejectTeam` — marks an application `REJECTED` and frees a slot
+- `saveAudiencePending` - Step audience viewer row to `AUDIENCE` tab with `PENDING` status
+- `getAudience` - Fetch a viewer row by `audienceId`
+- `listAudience` - Paginated audience list, optional `query`
+- `statsAudience` - Confirmed/pending audience counts plus capacity
+- `approveAudience` - marks an audience pass `CONFIRMED`
+- `rejectAudience` - marks an audience pass `REJECTED` and frees a seat
 
 ## What GAS does NOT do
 
@@ -62,7 +68,7 @@ Inside the new sheet: **Extensions → Apps Script**, paste `Code.gs`, save.
 | `PAYMENT_FOLDER_ID` | Payment screenshots folder ID |
 | `SUBMISSIONS_FOLDER_ID` | Team submissions parent folder ID |
 | `GAS_SECRET` | Long random string — must match `ANIMATE_GAS_SECRET` in Vercel |
-| `MAX_TEAMS` | `12` |
+| `MAX_TEAMS` | `15` |
 
 ### 5. Deploy as Web App
 

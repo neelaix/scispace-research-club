@@ -12,7 +12,7 @@ import { JoinPage } from "./pages/JoinPage";
 import { QConnectPage } from "./pages/QConnectPage";
 import { AnimatePage } from "./pages/AnimatePage";
 import { AnimateRegisterPage } from "./pages/AnimateRegisterPage";
-import { AnimateSuccessPage, AnimateFailurePage } from "./pages/AnimateResultPages";
+import { AnimateSuccessPage, AnimateAudienceSuccessPage, AnimateFailurePage } from "./pages/AnimateResultPages";
 
 export default function App() {
   return (
@@ -30,10 +30,11 @@ export default function App() {
           <Route path="/join" element={<JoinPage />} />
           {/* Q-Connect — completed 2nd event (read-only highlights) */}
           <Route path="/qconnect" element={<QConnectPage />} />
-          {/* Animate & Dominate 2026 — 3rd event (Phase 1: animator registration) */}
+          {/* Animate & Dominate 2026 — 3rd event (team + audience registration) */}
           <Route path="/animate" element={<AnimatePage />} />
           <Route path="/animate/register" element={<AnimateRegisterPage />} />
           <Route path="/animate/success" element={<AnimateSuccessPage />} />
+          <Route path="/animate/audience/success" element={<AnimateAudienceSuccessPage />} />
           <Route path="/animate/failure" element={<AnimateFailurePage />} />
           {/* Q-Connect is completed — old registration/submission links land on the completed page */}
           <Route path="/qconnect/register" element={<Navigate to="/qconnect" replace />} />

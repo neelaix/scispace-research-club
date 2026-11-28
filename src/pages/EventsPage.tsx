@@ -34,7 +34,7 @@ export function EventsPage() {
             }
             subtitle={
               upcomingEvents.length > 0
-                ? "ANIMATE & DOMINATE 2026 — a 7-day animation challenge themed HUMANITY MEETS AI. Teams of 3–4 VIT-AP students, only 12 team slots and a ₹10,000 prize pool."
+                ? "ANIMATE & DOMINATE 2026 — a 7-day animation challenge themed HUMANITY MEETS AI. Teams of 3–4 VIT-AP students, only 15 team slots and a ₹10,000 prize pool."
                 : "No event is currently open for registration. Check back soon for what's next."
             }
             align="left"

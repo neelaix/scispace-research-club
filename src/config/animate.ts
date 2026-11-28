@@ -1,7 +1,7 @@
 /**
  * ANIMATE & DOMINATE 2026 — central event configuration.
  *
- * Phase 1: Animator Registration only.
+ * Phase 2: Animator team registration + audience/viewer registration.
  * Single source of truth for event details, capacity and pricing.
  * The backend MUST re-validate amount/capacity — never trust client values.
  */
@@ -35,11 +35,14 @@ export const ANIMATE = {
   TEAM_SIZE_MAX: 4,
   CHALLENGE_DAYS: 7,
   MAX_VIDEO_MINUTES: 10,
-  MAX_TEAMS: 12,
+  MAX_TEAMS: 15,
+  MAX_VIEWERS: 600,
   PRIZE_POOL: 10000,
 
   // Registration fee (per team). Backend re-validates this exact amount.
   REGISTRATION_FEE: 200,
+  // Audience / viewer pass fee (per person). Backend re-validates this too.
+  VIEWER_FEE: 50,
   CURRENCY: "INR",
 
   // Manual UPI collection — configurable.
@@ -49,14 +52,19 @@ export const ANIMATE = {
 
   // Registration window flags.
   ANIMATOR_REGISTRATION_OPEN: true,
-  // Audience / participant registration stays hidden in Phase 1 and opens later.
-  AUDIENCE_REGISTRATION_OPEN: false,
-  AUDIENCE_OPENS_AT: "2026-11-20T10:00:00+05:30",
+  // Audience / viewer registration.
+  AUDIENCE_REGISTRATION_OPEN: true,
+  AUDIENCE_OPENS_AT: "2026-01-01T00:00:00+05:30",
   REGISTRATIONS_CLOSED_NOTE:
     "Animator registrations are currently closed. Please check back soon.",
+  AUDIENCE_CLOSED_NOTE:
+    "Audience registrations are currently closed. Please check back soon.",
+  AUDIENCE_FULL_NOTE:
+    "All 600 audience seats for Animate & Dominate 2026 are booked.",
 
   APPLICATION_PREFIX: "ANIM-2026-",
   TEAM_PREFIX: "TEAM-ANIM-2026-",
+  AUDIENCE_PREFIX: "AUD-2026-",
 
   EVENT_PATH: "/animate",
   LOGO_PATH: "/scispace-logo.jpg",
@@ -64,7 +72,9 @@ export const ANIMATE = {
   POSTER_PATH: "",
 
   DESCRIPTION:
-    "Animate & Dominate 2026 is SciSpace Research Club's 3rd event — a 7-day animation challenge built around the theme HUMANITY MEETS AI. Teams of 3–4 VIT-AP students create an original animated film (maximum 10 minutes) exploring how humanity and artificial intelligence meet: creativity, ethics, coexistence, dependence and hope. Only 12 teams can compete for a ₹10,000 prize pool.",
+    "Animate & Dominate 2026 is SciSpace Research Club's 3rd event — a 7-day animation challenge built around the theme HUMANITY MEETS AI. Teams of 3–4 VIT-AP students create an original animated film (maximum 10 minutes) exploring how humanity and artificial intelligence meet: creativity, ethics, coexistence, dependence and hope. Only 15 teams can compete for a ₹10,000 prize pool.",
+  AUDIENCE_DESCRIPTION:
+    "Join the Animate & Dominate 2026 audience to watch the final films, vote for your favourites and attend the showcase. Audience passes are limited to 600 viewers and confirmed after payment verification.",
   THEMES: [
     "HUMANITY MEETS AI",
     "Animation",
@@ -81,7 +91,14 @@ export const ANIMATE = {
     "Submit the final MP4, a synopsis and credits to your team's Google Drive folder.",
     "All animation styles are welcome — 2D, 3D, stop-motion, motion graphics or a mix.",
     "Work must be original; AI tools may be used but must be credited.",
-    "Only 12 teams will be registered on a first-come, first-served basis.",
+    "Only 15 teams will be registered on a first-come, first-served basis.",
+  ],
+  AUDIENCE_RULES: [
+    "Open to all currently enrolled VIT-AP students.",
+    "An audience pass is ₹50 per person and limited to 600 viewers.",
+    "Each viewer is issued a unique Audience ID after successful registration.",
+    "Registrations stay PENDING until the organisers verify your payment screenshot.",
+    "One registration per person — duplicate registrations are not allowed.",
   ],
 
   SUBMISSION_FILES: [
@@ -96,7 +113,7 @@ export function isAnimatorRegistrationOpen(): boolean {
   return ANIMATE.ANIMATOR_REGISTRATION_OPEN;
 }
 
-/** Phase-2 gate — audience registration stays hidden until it launches. */
+/** Gate for audience registration. */
 export function isAudienceRegistrationOpen(now: number = Date.now()): boolean {
   if (!ANIMATE.AUDIENCE_REGISTRATION_OPEN) return false;
   const at = Date.parse(ANIMATE.AUDIENCE_OPENS_AT);

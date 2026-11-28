@@ -4,7 +4,7 @@
  * Step 2 of animator registration:
  *   1. Re-validate the team (3–4 members) + tick confirmation
  *   2. Require a payment screenshot (JPG/PNG/WebP, ≤5MB)
- *   3. Capacity guard (12 teams; PENDING + CONFIRMED occupy slots)
+ *   3. Capacity guard (15 teams; PENDING + CONFIRMED occupy slots)
  *   4. Upload the screenshot to the Animate Drive payment folder via GAS
  *   5. Create a PENDING team row in the Animate TEAMS tab via GAS
  *

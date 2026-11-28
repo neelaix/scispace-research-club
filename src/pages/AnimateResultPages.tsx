@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   CheckCircle2, ExternalLink, FolderOpen, Loader2, Printer,
-  RefreshCw, Users, XCircle,
+  RefreshCw, Ticket, Users, XCircle,
 } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { ANIMATE } from "../config/animate";
@@ -298,6 +298,194 @@ export function AnimateFailurePage() {
           <Link to={base} className="animate-btn-ghost">Back to Event</Link>
         </div>
       </div>
+    </Shell>
+  );
+}
+
+interface AudienceStatus {
+  audienceId: string;
+  fullName: string;
+  totalAmount: number;
+  paymentStatus: string;
+  audienceStatus: string;
+}
+
+export function AnimateAudienceSuccessPage() {
+  const [params] = useSearchParams();
+  const location = useLocation();
+  const id = params.get("id") ?? "";
+
+  const navViewers = (location.state as { viewers?: { seatsLeft?: number; registered?: number; capacity?: number } } | null)?.viewers;
+  const [viewers, setViewers] = useState<{ seatsLeft: number; registered: number; capacity: number } | null>(
+    typeof navViewers?.seatsLeft === "number"
+      ? { seatsLeft: navViewers.seatsLeft, registered: navViewers.registered ?? 0, capacity: navViewers.capacity ?? ANIMATE.MAX_VIEWERS }
+      : null
+  );
+  const [data, setData] = useState<AudienceStatus | null>(null);
+  const [err, setErr] = useState("");
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollCount = useRef(0);
+  const MAX_POLLS = 10;
+
+  const fetchStatus = async () => {
+    if (!id) { setErr("Missing audience ID."); return; }
+    try {
+      const r = await fetch(`/api/animate/audience-status?id=${encodeURIComponent(id)}`);
+      const j: AudienceStatus & { error?: string } = await r.json();
+      if (!r.ok) throw new Error(j.error || "Audience registration not found.");
+      setData(j);
+      if (["CONFIRMED", "REJECTED"].includes(j.audienceStatus) && pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+    } catch (e) {
+      setErr((e as Error).message);
+      if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+    }
+  };
+
+  const fetchViewers = async () => {
+    try {
+      const r = await fetch("/api/animate/viewers?fresh=1", { cache: "no-store" });
+      const j = await r.json();
+      if (r.ok && typeof j.seatsLeft === "number") {
+        setViewers({ seatsLeft: j.seatsLeft, registered: j.registered ?? 0, capacity: j.capacity ?? ANIMATE.MAX_VIEWERS });
+      }
+    } catch { /* keep last known */ }
+  };
+
+  useEffect(() => {
+    fetchStatus();
+    if (!navViewers || typeof navViewers.seatsLeft !== "number") fetchViewers();
+    const viewersTimer = setInterval(fetchViewers, 12_000);
+    pollRef.current = setInterval(() => {
+      pollCount.current += 1;
+      if (pollCount.current >= MAX_POLLS) {
+        if (pollRef.current) clearInterval(pollRef.current);
+        pollRef.current = null;
+        return;
+      }
+      fetchStatus();
+    }, 4000);
+    return () => { if (pollRef.current) clearInterval(pollRef.current); clearInterval(viewersTimer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  if (err) {
+    return (
+      <Shell>
+        <div className="animate-glass p-8">
+          <XCircle className="mx-auto h-10 w-10 text-red-300" />
+          <h1 className="mt-3 font-display text-2xl font-bold">Audience Registration Not Found</h1>
+          <p className="mt-2 text-sm text-white/60">{err}</p>
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link to={`${base}/register`} className="animate-btn-primary">Register as Viewer</Link>
+            <Link to={base} className="animate-btn-ghost">Back to Event</Link>
+          </div>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (!data) {
+    return (
+      <Shell>
+        <div className="animate-glass p-10">
+          <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }} className="mx-auto mb-5 h-12 w-12">
+            <Loader2 className="h-12 w-12 text-amber-300" />
+          </motion.div>
+          <h1 className="font-display text-2xl font-bold">Loading your audience pass…</h1>
+          <p className="mt-2 text-sm text-white/60">Please wait while we fetch your viewer registration.</p>
+          {id && <p className="mt-3 font-mono text-xs text-amber-200/70">Audience ID: {id}</p>}
+          <button type="button" onClick={() => { pollCount.current = 0; fetchStatus(); }} className="animate-btn-ghost mt-5">
+            <RefreshCw className="h-4 w-4" /> Refresh Status
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (data.audienceStatus === "REJECTED") {
+    return (
+      <Shell>
+        <div className="animate-glass p-8">
+          <XCircle className="mx-auto h-12 w-12 text-red-300" />
+          <h1 className="mt-3 font-display text-2xl font-bold">Audience Pass Not Approved</h1>
+          <p className="mt-2 text-sm text-white/60">
+            Your audience registration was not approved. If you believe this is a mistake or need help with your payment, contact the SciSpace organising team.
+          </p>
+          <p className="mt-2 font-mono text-xs text-white/40">Audience ID: {data.audienceId}</p>
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link to={base} className="animate-btn-ghost">Back to Event</Link>
+          </div>
+        </div>
+      </Shell>
+    );
+  }
+
+  const confirmed = data.audienceStatus === "CONFIRMED";
+
+  return (
+    <Shell>
+      <motion.div
+        initial={{ opacity: 0, y: 22, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.55 }}
+        className="animate-glass p-7 md:p-10"
+      >
+        <CheckCircle2 className={`mx-auto h-14 w-14 ${confirmed ? "text-emerald-300 drop-shadow-[0_0_20px_rgba(52,211,153,0.6)]" : "text-amber-300 drop-shadow-[0_0_20px_rgba(251,191,36,0.5)]"}`} />
+        <p className={`mt-4 text-[11px] font-semibold uppercase tracking-[0.28em] ${confirmed ? "text-emerald-200/90" : "text-amber-200/90"}`}>
+          {confirmed ? "Approved · Audience Pass Confirmed" : "Submitted · Pending Verification"}
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-extrabold md:text-4xl">
+          {confirmed ? "🎟️ Your audience pass is confirmed!" : "🎟️ Audience Registration Received!"}
+        </h1>
+        <p className="mt-1.5 text-sm text-white/60">
+          {confirmed
+            ? "Your payment is verified. Keep your Audience ID handy for entry to the Animate & Dominate 2026 showcase."
+            : "Your details and payment screenshot are in. Status: PENDING. We manually verify every payment."}
+          {viewers !== null && (
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-100">
+              <Ticket className="h-3.5 w-3.5" /> {viewers.registered}/{viewers.capacity} seats booked · {viewers.seatsLeft} left
+            </span>
+          )}
+        </p>
+
+        <dl className="mx-auto mt-7 w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-black/30 text-left text-sm">
+          {[
+            ["Event", "Animate & Dominate 2026"],
+            ["Name", data.fullName || "—"],
+            ["Audience ID", data.audienceId],
+            ["Amount", `₹${data.totalAmount}`],
+            ["Payment Status", confirmed ? "PAID ✅" : "PENDING"],
+            ["Registration Status", confirmed ? "CONFIRMED ✅" : "PENDING"],
+          ].map(([label, value], i) => (
+            <div key={label} className={`flex justify-between gap-4 px-5 py-3 ${i % 2 === 0 ? "bg-white/[0.03]" : ""}`}>
+              <dt className="shrink-0 text-white/50">{label}</dt>
+              <dd className={`text-right font-semibold ${label === "Audience ID" ? "font-mono text-amber-100" : "text-white"}`}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mx-auto mt-5 w-full max-w-md rounded-2xl border border-amber-300/25 bg-amber-300/10 p-5 text-left">
+          <p className="flex items-center gap-2 text-sm font-semibold text-amber-100">
+            <Ticket className="h-4 w-4" /> Your unique Audience ID
+          </p>
+          <p className="mt-2 break-all font-mono text-lg font-bold text-amber-100">{data.audienceId}</p>
+          <p className="mt-1 text-xs leading-relaxed text-white/60">
+            {confirmed
+              ? "Show this Audience ID at the venue for entry. Please carry a valid VIT-AP student ID as well."
+              : "Once your payment is verified, this pass becomes CONFIRMED. Refresh this page later to see the updated status."}
+          </p>
+        </div>
+
+        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+          <button type="button" onClick={() => window.print()} className="animate-btn-primary">
+            <Printer className="h-4 w-4" /> Save / Print Audience Pass
+          </button>
+          <Link to={base} className="animate-btn-ghost">Back to Event</Link>
+        </div>
+      </motion.div>
     </Shell>
   );
 }

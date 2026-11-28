@@ -1,5 +1,5 @@
 /**
- * _validate.ts — shared validation for animator team payloads.
+ * _validate.ts — shared validation for animator team + audience payloads.
  * Every API route re-validates — never trust the browser.
  */
 
@@ -11,12 +11,11 @@ export interface MemberInput {
   fullName: string;
   registrationNumber: string;
   email: string;
+  phone: string;
   experience: ExperienceLevel;
 }
 
-export interface LeaderInput extends MemberInput {
-  phone: string;
-}
+export type LeaderInput = MemberInput;
 
 export interface TeamInput {
   teamName: string;
@@ -25,23 +24,36 @@ export interface TeamInput {
   experienceNotes: string;
 }
 
+export interface ViewerInput {
+  fullName: string;
+  registrationNumber: string;
+  branch: string;
+  year: string;
+  email: string;
+  phone: string;
+}
+
 const NAME_RE = /^[a-zA-Z\s.'-]{2,80}$/;
 const REG_RE = /^[A-Z0-9-]{5,20}$/;
 const TEAM_NAME_RE = /^[a-zA-Z0-9\s.'&()-]{2,80}$/;
+const BRANCH_RE = /^[a-zA-Z0-9\s.'&()-]{2,80}$/;
+const YEAR_RE = /^[1-4]$/;
 
 function parseMember(raw: Record<string, unknown>): { value?: MemberInput; error?: string } {
   const fullName = sanitizeString(raw.fullName, 80);
   const registrationNumber = sanitizeString(raw.registrationNumber, 20).toUpperCase();
   const email = sanitizeString(raw.email, 254).toLowerCase();
   const experience = sanitizeString(raw.experience, 20);
+  const phone = sanitizeString(raw.phone, 15).replace(/\D/g, "");
 
   if (!NAME_RE.test(fullName)) return { error: "Enter a valid full name for every member." };
   if (!REG_RE.test(registrationNumber)) return { error: "Enter a valid VIT registration number for every member." };
   if (!isValidEmail(email)) return { error: "Enter a valid email address for every member." };
+  if (!isValidPhone(phone)) return { error: "Enter a valid 10-digit phone number for every member." };
   if (!EXPERIENCE_LEVELS.includes(experience as ExperienceLevel))
     return { error: "Select an animation experience level for every member." };
 
-  return { value: { fullName, registrationNumber, email, experience: experience as ExperienceLevel } };
+  return { value: { fullName, registrationNumber, email, phone, experience: experience as ExperienceLevel } };
 }
 
 export function parseTeam(raw: unknown): { team?: TeamInput; error?: string } {
@@ -54,8 +66,6 @@ export function parseTeam(raw: unknown): { team?: TeamInput; error?: string } {
   const rawLeader = (body.leader ?? {}) as Record<string, unknown>;
   const leader = parseMember(rawLeader);
   if (!leader.value) return { error: leader.error };
-  const phone = sanitizeString(rawLeader.phone, 15).replace(/\D/g, "");
-  if (!isValidPhone(phone)) return { error: "Enter a valid 10-digit phone number." };
 
   const rawMembers = body.members;
   if (!Array.isArray(rawMembers)) return { error: "Add at least 2 team members." };
@@ -81,7 +91,7 @@ export function parseTeam(raw: unknown): { team?: TeamInput; error?: string } {
   return {
     team: {
       teamName,
-      leader: { ...leader.value, phone },
+      leader: leader.value,
       members,
       experienceNotes,
     },
@@ -93,4 +103,25 @@ export function experienceSummary(team: TeamInput): string {
   const parts = [`Leader:${team.leader.experience}`];
   team.members.forEach((m, i) => parts.push(`M${i + 2}:${m.experience}`));
   return parts.join(" | ");
+}
+
+export function parseViewer(raw: unknown): { viewer?: ViewerInput; error?: string } {
+  if (!raw || typeof raw !== "object") return { error: "Missing audience details." };
+  const body = raw as Record<string, unknown>;
+
+  const fullName = sanitizeString(body.fullName, 80);
+  const registrationNumber = sanitizeString(body.registrationNumber, 20).toUpperCase();
+  const branch = sanitizeString(body.branch, 80);
+  const year = sanitizeString(body.year, 4);
+  const email = sanitizeString(body.email, 254).toLowerCase();
+  const phone = sanitizeString(body.phone, 15).replace(/\D/g, "");
+
+  if (!NAME_RE.test(fullName)) return { error: "Enter a valid full name." };
+  if (!REG_RE.test(registrationNumber)) return { error: "Enter a valid VIT registration number." };
+  if (!BRANCH_RE.test(branch)) return { error: "Enter a valid branch." };
+  if (!YEAR_RE.test(year)) return { error: "Select your year of study." };
+  if (!isValidEmail(email)) return { error: "Enter a valid email address." };
+  if (!isValidPhone(phone)) return { error: "Enter a valid 10-digit phone number." };
+
+  return { viewer: { fullName, registrationNumber, branch, year, email, phone } };
 }

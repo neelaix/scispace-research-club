@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { Reveal } from "../components/Reveal";
-import { ANIMATE, isAnimatorRegistrationOpen } from "../config/animate";
+import { ANIMATE, isAnimatorRegistrationOpen, isAudienceRegistrationOpen } from "../config/animate";
 import { QuantumGrid, QuantumParticles } from "../components/qconnect/QuantumBackdrop";
 
 interface TeamCounts {
@@ -17,14 +17,23 @@ interface TeamCounts {
   soldOut: boolean;
 }
 
+interface ViewerCounts {
+  seatsLeft: number;
+  registered: number;
+  capacity: number;
+  soldOut: boolean;
+}
+
 export function AnimatePage() {
   const navigate = useNavigate();
   const [counts, setCounts] = useState<TeamCounts | null>(null);
+  const [viewerCounts, setViewerCounts] = useState<ViewerCounts | null>(null);
   const open = isAnimatorRegistrationOpen();
+  const audienceOpen = isAudienceRegistrationOpen();
 
   useEffect(() => {
     let cancelled = false;
-    const load = async () => {
+    const loadTeams = async () => {
       try {
         const r = await fetch("/api/animate/teams?fresh=1", { cache: "no-store" });
         const j = await r.json();
@@ -38,6 +47,21 @@ export function AnimatePage() {
         }
       } catch { /* keep static copy */ }
     };
+    const loadViewers = async () => {
+      try {
+        const r = await fetch("/api/animate/viewers?fresh=1", { cache: "no-store" });
+        const j = await r.json();
+        if (!cancelled && r.ok && typeof j.seatsLeft === "number") {
+          setViewerCounts({
+            seatsLeft: j.seatsLeft,
+            registered: j.registered ?? 0,
+            capacity: j.capacity ?? ANIMATE.MAX_VIEWERS,
+            soldOut: Boolean(j.soldOut),
+          });
+        }
+      } catch { /* keep static copy */ }
+    };
+    const load = () => { loadTeams(); loadViewers(); };
     load();
     const t = setInterval(load, 15_000);
     const onFocus = () => load();
@@ -47,6 +71,8 @@ export function AnimatePage() {
 
   const isFull = counts?.soldOut ?? false;
   const registrationLive = open && !isFull;
+  const viewerFull = viewerCounts?.soldOut ?? false;
+  const viewerLive = audienceOpen && !viewerFull;
 
   const chips = [
     { icon: Users, label: `${ANIMATE.TEAM_SIZE_MIN}–${ANIMATE.TEAM_SIZE_MAX} students` },
@@ -134,8 +160,23 @@ export function AnimatePage() {
                   {registrationLive
                     ? "🎬 Animator Registration Open"
                     : isFull
-                      ? "🔒 All 12 team slots are filled"
+                      ? `🔒 All ${ANIMATE.MAX_TEAMS} team slots are filled`
                       : `⏸️ ${ANIMATE.REGISTRATIONS_CLOSED_NOTE}`}
+                </p>
+
+                <p
+                  role="status"
+                  className={`mt-3 rounded-xl border px-4 py-3 text-center text-sm font-semibold ${
+                    viewerLive
+                      ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-200"
+                      : "border-amber-300/30 bg-amber-400/10 text-amber-200"
+                  }`}
+                >
+                  {viewerLive
+                    ? "🎟️ Audience Registration Open"
+                    : viewerFull
+                      ? `🔒 All ${ANIMATE.MAX_VIEWERS} audience seats are filled`
+                      : `⏸️ ${ANIMATE.AUDIENCE_CLOSED_NOTE}`}
                 </p>
 
                 <p className="text-center text-xs text-white/45">
@@ -151,6 +192,22 @@ export function AnimatePage() {
                     </span>
                   ) : (
                     `${ANIMATE.MAX_TEAMS} team slots · first come, first served`
+                  )}
+                </p>
+
+                <p className="mt-2 text-center text-xs text-white/45">
+                  {viewerCounts ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-300" />
+                      </span>
+                      <motion.span key={viewerCounts.registered} initial={{ scale: 1.2, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }}>
+                        {viewerCounts.registered}/{viewerCounts.capacity} audience seats booked · {viewerCounts.seatsLeft} left
+                      </motion.span>
+                    </span>
+                  ) : (
+                    `${ANIMATE.MAX_VIEWERS} audience seats · first come, first served`
                   )}
                 </p>
               </div>
@@ -228,7 +285,7 @@ export function AnimatePage() {
                       { icon: Wand2, t: "Theme", v: "HUMANITY MEETS AI" },
                       { icon: Users, t: "Team size", v: `${ANIMATE.TEAM_SIZE_MIN}–${ANIMATE.TEAM_SIZE_MAX} VIT-AP students` },
                       { icon: Clock, t: "Video length", v: `Maximum ${ANIMATE.MAX_VIDEO_MINUTES} minutes` },
-                      { icon: Sparkles, t: "Participation", v: "Team registration · limited to 12 teams" },
+                      { icon: Sparkles, t: "Participation", v: "Team registration · limited to 15 teams" },
                     ].map((c) => (
                       <div key={c.t} className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-black/25 px-4 py-2.5">
                         <c.icon className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
@@ -237,20 +294,24 @@ export function AnimatePage() {
                     ))}
                   </dl>
 
-                  {registrationLive ? (
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
                     <button
                       type="button"
                       onClick={() => navigate(`${ANIMATE.EVENT_PATH}/register`)}
-                      className="animate-btn-primary group mt-5 w-full"
+                      className="animate-btn-primary group w-full"
                     >
-                      ANIMATOR REGISTRATION — OPEN
+                      ANIMATOR REGISTRATION — {registrationLive ? "OPEN" : "SOON"}
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </button>
-                  ) : (
-                    <p className="mt-5 rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-center text-sm text-white/60">
-                      {isFull ? "All 12 team slots are filled. Thank you!" : ANIMATE.REGISTRATIONS_CLOSED_NOTE}
-                    </p>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => navigate(`${ANIMATE.EVENT_PATH}/register`)}
+                      className="animate-btn-warm group mt-5 w-full"
+                    >
+                      AUDIENCE REGISTRATION — {viewerLive ? "OPEN" : "SOON"}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Rules */}
@@ -267,7 +328,7 @@ export function AnimatePage() {
                     ))}
                   </ul>
                   <div className="mt-4 rounded-xl border border-violet-300/20 bg-violet-300/5 px-4 py-3 text-xs leading-relaxed text-white/55">
-                    <span className="font-semibold text-violet-200">Audience registration:</span> opening soon — hidden for now.
+                    <span className="font-semibold text-violet-200">Audience registration:</span> now open for Animate and Dominate 2026.
                   </div>
                 </div>
               </div>
