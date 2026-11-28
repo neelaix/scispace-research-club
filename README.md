@@ -140,6 +140,33 @@ We never fabricate research, publications, achievements, names, or past events.
 Where content does not yet exist, the site shows a tasteful **Coming Soon**
 state. Keep it that way — real work appears here only when it is real.
 
+## Closing Q-Connect 2026 (COMPLETED)
+
+Q-Connect 2026 has concluded. The portal is read-only: registration,
+payment and submission routes (`/qconnect/register|success|failure`) now
+redirect to the completed event page, and the `/qconnect` page shows an
+**EVENT COMPLETED** status with a thank-you message. **No data is deleted** —
+existing records, responses, attendance data and payment information are
+preserved.
+
+The live data lives outside this repo in Google. To fully close it, an
+organiser with access to the Q-Connect Google account must:
+
+1. **Google Sheet** — in the Q-Connect spreadsheet, set a visible status cell
+   or tab to `EVENT COMPLETED / CLOSED`. Keep every `LEADS` and
+   `REGISTRATIONS` row intact. Optionally protect the sheet
+   (Data → Protect sheets and ranges) so it is view-only.
+2. **Apps Script deployment** — open the bound script, go to
+   **Deploy → Manage deployments**, and **Archive** the web-app deployment to
+   stop the `/exec` endpoint. Alternatively add an early guard to the write
+   actions that returns "Event completed". Do **not** delete the script,
+   spreadsheet, or Drive screenshot folder.
+3. **Drive** — leave the payment-screenshot and submission folders untouched;
+   they are part of the retained records.
+
+Never clear sheet rows or delete Drive folders — this keeps attendance and
+payment records available for reporting and audits.
+
 ## Brand
 
 - Primary blue `#75C1D9` · Primary orange `#FD802C` · Dark `#2A2A34` · White

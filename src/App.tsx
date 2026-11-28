@@ -9,10 +9,10 @@ import { TeamsPage } from "./pages/TeamsPage";
 import { EventsPage } from "./pages/EventsPage";
 import { MembersPage } from "./pages/MembersPage";
 import { JoinPage } from "./pages/JoinPage";
-import { AdminPage } from "./pages/AdminPage";
 import { QConnectPage } from "./pages/QConnectPage";
-import { QConnectRegisterPage } from "./pages/QConnectRegisterPage";
-import { QConnectSuccessPage, QConnectFailurePage } from "./pages/QConnectResultPages";
+import { AnimatePage } from "./pages/AnimatePage";
+import { AnimateRegisterPage } from "./pages/AnimateRegisterPage";
+import { AnimateSuccessPage, AnimateFailurePage } from "./pages/AnimateResultPages";
 
 export default function App() {
   return (
@@ -28,17 +28,20 @@ export default function App() {
           <Route path="/events" element={<EventsPage />} />
           <Route path="/members" element={<MembersPage />} />
           <Route path="/join" element={<JoinPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          {/* Q-Connect — open 2nd event */}
+          {/* Q-Connect — completed 2nd event (read-only highlights) */}
           <Route path="/qconnect" element={<QConnectPage />} />
-          <Route path="/qconnect/register" element={<QConnectRegisterPage />} />
-          <Route path="/qconnect/success" element={<QConnectSuccessPage />} />
-          <Route path="/qconnect/failure" element={<QConnectFailurePage />} />
-          {/* Legacy secret path → open canonical URLs */}
+          {/* Animate & Dominate 2026 — 3rd event (Phase 1: animator registration) */}
+          <Route path="/animate" element={<AnimatePage />} />
+          <Route path="/animate/register" element={<AnimateRegisterPage />} />
+          <Route path="/animate/success" element={<AnimateSuccessPage />} />
+          <Route path="/animate/failure" element={<AnimateFailurePage />} />
+          {/* Q-Connect is completed — old registration/submission links land on the completed page */}
+          <Route path="/qconnect/register" element={<Navigate to="/qconnect" replace />} />
+          <Route path="/qconnect/success" element={<Navigate to="/qconnect" replace />} />
+          <Route path="/qconnect/failure" element={<Navigate to="/qconnect" replace />} />
+          {/* Legacy secret path → canonical Q-Connect page */}
           <Route path="/transmission" element={<Navigate to="/qconnect" replace />} />
-          <Route path="/transmission/register" element={<Navigate to="/qconnect/register" replace />} />
-          <Route path="/transmission/success" element={<Navigate to="/qconnect/success" replace />} />
-          <Route path="/transmission/failure" element={<Navigate to="/qconnect/failure" replace />} />
+          <Route path="/transmission/:rest*" element={<Navigate to="/qconnect" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </RouteTransition>

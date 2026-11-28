@@ -23,7 +23,29 @@ export interface ClubEvent {
   detailPath?: string;
 }
 
-export const upcomingEvents: ClubEvent[] = [];
+export const upcomingEvents: ClubEvent[] = [
+  {
+    id: "animate-dominate-2026",
+    series: "Animator Challenge",
+    episode: "Episode 03",
+    title: "ANIMATE & DOMINATE 2026",
+    tags: ["Animation", "AI", "Storytelling", "Humanity Meets AI"],
+    description:
+      "Animate & Dominate 2026 — our 3rd event and a 7-day animation challenge themed HUMANITY MEETS AI. Teams of 3–4 VIT-AP students create an original animation film of up to 10 minutes. Only 12 teams compete for a ₹10,000 prize pool. Animator registration is open now — audience registration opens soon.",
+    status: "upcoming",
+    badge: "Animator Registration Open",
+    registerUrl: "/animate/register",
+    themes: [
+      "HUMANITY MEETS AI",
+      "Animation",
+      "Storytelling",
+      "Emerging Technology",
+      "Ethics & Coexistence",
+      "Scientific Imagination",
+    ],
+    detailPath: "/animate",
+  },
+];
 
 export const ongoingInitiatives: ClubEvent[] = [];
 

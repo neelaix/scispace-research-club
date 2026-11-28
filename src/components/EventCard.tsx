@@ -102,7 +102,7 @@ export function EventCard({ event }: { event: ClubEvent }) {
           </Magnetic>
           <button
             type="button"
-            onClick={() => navigate("/events")}
+            onClick={() => navigate(event.detailPath ?? "/events")}
             className="btn border border-white/15 bg-white/5 px-6 py-3 text-sm text-white backdrop-blur transition-colors hover:border-brand-blue/60 hover:text-brand-blue"
           >
             View Event

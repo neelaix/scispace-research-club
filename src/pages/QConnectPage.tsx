@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft, Atom, BadgeCheck, CalendarDays, Clock, Cpu,
-  FlaskConical, MapPin, Sparkles, Users,
+  ArrowLeft, Atom, BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, Clock,
+  Cpu, FlaskConical, Image as ImageIcon, MapPin, Maximize2, Sparkles, Users, X,
 } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { Reveal } from "../components/Reveal";
-import { QCONNECT, isQConnectOpen, isUploadOpen } from "../config/qconnect";
+import { QCONNECT } from "../config/qconnect";
+import { QCONNECT_GALLERY } from "../components/QConnectInteractiveCard";
 import { QuantumBackdrop, QuantumGrid, QuantumParticles } from "../components/qconnect/QuantumBackdrop";
 
 const chips = [
@@ -20,52 +21,11 @@ const chips = [
 
 export function QConnectPage() {
   const navigate = useNavigate();
-  const [seats, setSeats] = useState<{
-    seatsLeft: number; registered: number; capacity: number; soldOut: boolean;
-  } | null>(null);
-  // Time-aware registration gate — re-evaluates so the page auto-opens at OPEN_AT without refresh.
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 30_000);
-    const onFocus = () => setNow(Date.now());
-    window.addEventListener("focus", onFocus);
-    return () => { clearInterval(t); window.removeEventListener("focus", onFocus); };
-  }, []);
-  const registrationsOpen = isQConnectOpen(now);
-  const beforeOpen = QCONNECT.REGISTRATIONS_OPEN && !registrationsOpen;
-  const uploadsOpen = isUploadOpen();
+  const [failed, setFailed] = useState<string[]>([]);
+  const [lightbox, setLightbox] = useState<number | null>(null);
 
-  // Live seat counter (Sheet truth, refreshed every 15s + on focus/return)
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const r = await fetch("/api/qconnect/seats?fresh=1", { cache: "no-store" });
-        const j = await r.json();
-        if (!cancelled && r.ok && typeof j.seatsLeft === "number") {
-          const next = {
-            seatsLeft: j.seatsLeft,
-            registered: j.registered ?? 0,
-            capacity: j.capacity ?? QCONNECT.MAX_PARTICIPANTS,
-            soldOut: Boolean(j.soldOut),
-          };
-          // Glitch guard: a fallback response must never lower the shown
-          // count (registrations only grow — drops are always stale dips).
-          setSeats((prev) => (prev && j.fallback === true && next.registered < prev.registered ? prev : next));
-        }
-      } catch { /* keep static fallback text */ }
-    };
-    load();
-    const t = setInterval(load, 10_000);
-    const onFocus = () => load();
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onFocus);
-    return () => { cancelled = true; clearInterval(t); window.removeEventListener("focus", onFocus); document.removeEventListener("visibilitychange", onFocus); };
-  }, []);
-
-  const seatLabel = seats
-    ? `${seats.registered}/${seats.capacity} registered`
-    : `${QCONNECT.MAX_PARTICIPANTS} seats capacity`;
+  const gallery = QCONNECT_GALLERY.filter((img) => !failed.includes(img.src));
+  const onImageError = (src: string) => setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]));
 
   return (
     <Layout>
@@ -80,7 +40,7 @@ export function QConnectPage() {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Events
             </button>
             <div className="mt-6 grid items-start gap-6 md:gap-8 lg:grid-cols-2">
-              {/* LEFT — poster + BOOK NOW anchored beneath, edges aligned */}
+              {/* LEFT — poster */}
               <div className="grid content-start gap-5 lg:sticky lg:top-24">
                 <Reveal delay={0.1}>
                   <figure className="qconnect-glass overflow-hidden p-4">
@@ -97,26 +57,8 @@ export function QConnectPage() {
                     </figcaption>
                   </figure>
                 </Reveal>
-                {!registrationsOpen && (
-                  <p role="status" className="rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-center text-sm font-semibold text-amber-200">
-                    {beforeOpen ? `⏳ ${QCONNECT.REGISTRATIONS_OPENS_NOTE}` : `⏸️ ${QCONNECT.REGISTRATIONS_CLOSED_NOTE}`}
-                    {uploadsOpen && !beforeOpen && ` ${QCONNECT.SCREENSHOT_UPLOADS_NOTE}`}
-                  </p>
-                )}
                 <p className="text-center text-xs text-white/45">
-                  {seats
-                    ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="relative flex h-1.5 w-1.5">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-300" />
-                        </span>
-                        <motion.span key={`${seats.registered}-${seats.seatsLeft}`} initial={{ scale: 1.2, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }}>
-                          {seats.registered}/{seats.capacity} registered · event completed
-                        </motion.span>
-                      </span>
-                      )
-                    : `${QCONNECT.MAX_PARTICIPANTS} seats capacity · event completed`}
+                  {QCONNECT.EVENT_DATE} · {QCONNECT.EVENT_VENUE} · event completed
                 </p>
               </div>
               {/* RIGHT — about beside poster */}
@@ -162,9 +104,26 @@ export function QConnectPage() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   {chips.map((c) => (
                     <span key={c.label} className="qconnect-chip">
-                      <c.icon className="h-4 w-4 text-cyan-300" aria-hidden="true" /> {c.icon === Users ? seatLabel : c.label}
+                      <c.icon className="h-4 w-4 text-cyan-300" aria-hidden="true" /> {c.label}
                     </span>
                   ))}
+                </div>
+                <div className="qconnect-glass mt-5 border-emerald-300/25 p-5 md:p-6">
+                  <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+                    <div>
+                      <p className="inline-flex items-center gap-2 rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold tracking-[0.18em] text-emerald-200 ring-1 ring-emerald-300/30">
+                        <BadgeCheck className="h-4 w-4" aria-hidden="true" /> EVENT COMPLETED
+                      </p>
+                      <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-white/75">
+                        Thank you to everyone who joined, presented and made Q-Connect 2026 a
+                        success. Registrations, payments and submissions are now closed — all
+                        existing records, responses and attendance data have been preserved.
+                      </p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/70 ring-1 ring-white/10">
+                      No new registrations
+                    </span>
+                  </div>
                 </div>
                 <div className="qconnect-glass mt-5 p-5 md:p-6">
                   <h2 className="font-display text-xl font-bold md:text-2xl">About the event</h2>
@@ -192,7 +151,7 @@ export function QConnectPage() {
                       { icon: FlaskConical, t: "Organized by", v: `${QCONNECT.ORGANIZER}, ${QCONNECT.INSTITUTION}` },
                       { icon: MapPin, t: "Venue", v: QCONNECT.EVENT_VENUE },
                       { icon: Cpu, t: "Focus", v: "Reference Quantum Computer" },
-                      { icon: Sparkles, t: "Participation", v: "Individual · 1 ticket per registration" },
+                      { icon: Sparkles, t: "Participation", v: "Completed event · highlights available" },
                     ].map((c) => (
                       <div key={c.t} className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-black/25 px-4 py-2.5">
                         <c.icon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
@@ -205,7 +164,113 @@ export function QConnectPage() {
             </div>
           </div>
         </section>
+
+        {/* HIGHLIGHTS */}
+        <section className="relative overflow-hidden bg-[#04060f] py-14">
+          <QuantumGrid />
+          <div className="container-site relative z-10">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-white">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 ring-1 ring-white/10">
+                  <ImageIcon className="h-4 w-4 text-white/80" />
+                </span>
+                Event Highlights
+              </h2>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/60 ring-1 ring-white/10">
+                {Math.max(0, gallery.length - 1)} photos
+              </span>
+            </div>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {gallery.map((img, i) => (
+                <button
+                  key={img.src + i}
+                  type="button"
+                  onClick={() => setLightbox(i)}
+                  className="group/img relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-black/30 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                  aria-label={`Open image ${i + 1}: ${img.alt}`}
+                >
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    loading="lazy"
+                    onError={() => onImageError(img.src)}
+                    className="h-full w-full object-cover transition duration-700 group-hover/img:scale-[1.06] group-hover/img:brightness-[1.08]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />
+                  <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white/90 ring-1 ring-white/15 backdrop-blur">
+                    #{i + 1}
+                  </span>
+                  <span className="pointer-events-none absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-white/15 backdrop-blur transition group-hover/img:opacity-100">
+                    <Maximize2 className="h-4 w-4" />
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-white/45">
+              Click any image to open the full-screen lightbox. Use ← → to navigate.
+            </p>
+          </div>
+        </section>
       </div>
+
+      <AnimatePresence>
+        {lightbox !== null && gallery[lightbox] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4 backdrop-blur-[8px]"
+            onClick={() => setLightbox(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Image lightbox — Q-Connect 2026 event highlights"
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.98, opacity: 0 }}
+              transition={{ type: "spring", damping: 24, stiffness: 260 }}
+              className="relative flex max-h-[92vh] w-full max-w-[1060px] items-center justify-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={gallery[lightbox].src}
+                alt={gallery[lightbox].alt}
+                className="max-h-[84vh] w-auto max-w-full rounded-2xl object-contain shadow-[0_24px_80px_rgba(0,0,0,0.7)]"
+              />
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                aria-label="Close lightbox"
+                className="absolute -top-2 right-0 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white hover:text-black sm:-right-2 sm:-top-2"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLightbox((i) => (i === null ? null : (i - 1 + gallery.length) % gallery.length))}
+                aria-label="Previous image"
+                className="absolute left-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white hover:text-black sm:left-2"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLightbox((i) => (i === null ? null : (i + 1) % gallery.length))}
+                aria-label="Next image"
+                className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white hover:text-black sm:right-2"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+              <div className="absolute inset-x-0 -bottom-1 flex justify-center sm:bottom-0">
+                <span className="rounded-full bg-black/60 px-4 py-1.5 text-xs font-medium tracking-wide text-white/80 ring-1 ring-white/10 backdrop-blur">
+                  {lightbox + 1} / {gallery.length}
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Layout>
   );
 }

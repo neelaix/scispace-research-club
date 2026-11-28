@@ -435,9 +435,14 @@ function QConnectDetailModal({
 
             {/* footer bar inside modal */}
             <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[0.04] px-6 py-4 backdrop-blur sm:px-8">
-              <p className="text-xs font-medium tracking-wide text-white/50">
-                SciSpace Research Club · VIT-AP University · Q-Connect 2026 — Episode 02
-              </p>
+              <div>
+                <p className="text-xs font-semibold tracking-wide text-emerald-300">
+                  EVENT COMPLETED — thank you for being part of Q-Connect 2026.
+                </p>
+                <p className="mt-1 text-xs font-medium tracking-wide text-white/50">
+                  SciSpace Research Club · VIT-AP University · Q-Connect 2026 — Episode 02
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={onClose}

@@ -67,9 +67,17 @@ export function EventsPage() {
       <section className="bg-white py-16 md:py-24">
         <div className="container-site">
           <SectionHeading
-            eyebrow="Upcoming"
-            title="Next event — to be announced"
-            subtitle="No event is currently open for registration. Q-Connect 2026 is complete and now lives in the archive with its highlights."
+            eyebrow="Upcoming · 3rd event"
+            title={
+              upcomingEvents.length > 0
+                ? "Animator registration is open"
+                : "Next event — to be announced"
+            }
+            subtitle={
+              upcomingEvents.length > 0
+                ? "ANIMATE & DOMINATE 2026 — a 7-day animation challenge themed HUMANITY MEETS AI. Teams of 3–4 VIT-AP students, only 12 team slots and a ₹10,000 prize pool. Audience registration opens soon."
+                : "No event is currently open for registration. Q-Connect 2026 is complete and now lives in the archive with its highlights."
+            }
             align="left"
           />
           {upcomingEvents.length > 0 ? (
