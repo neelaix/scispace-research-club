@@ -51,6 +51,16 @@
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/scispace-logo.jpg" />
+
+    <!-- HashRouter redirect: make plain paths like /animate work -->
+    <script>
+      (function () {
+        var p = window.location.pathname;
+        if (p !== "/" && !window.location.hash && !/^\/(assets|api)\//.test(p)) {
+          window.location.replace("/#" + p);
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
