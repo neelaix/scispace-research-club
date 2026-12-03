@@ -86,6 +86,122 @@ export function AnimatePage() {
   return (
     <Layout>
       <div className="animate">
+        {/* PRIZE POOL — ₹10,000 (first thing visitors see) */}
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#0a0518] via-[#0b061e] to-[#07040f] text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(820px 420px at 50% -6%, rgba(245,158,11,0.28), transparent 60%), radial-gradient(680px 340px at 6% 100%, rgba(139,92,246,0.22), transparent 62%), radial-gradient(560px 300px at 96% 20%, rgba(253,128,44,0.16), transparent 60%)",
+            }}
+          />
+          <div className="container-site relative z-10 py-10 md:py-14">
+            <div className="flex items-center justify-between gap-3">
+              <button type="button" onClick={() => navigate("/events")} className="animate-btn-ghost !px-5 !py-2.5 text-xs">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Events
+              </button>
+              <span className="text-right text-[11px] font-semibold uppercase tracking-[0.24em] text-white/50">
+                Animate &amp; Dominate 2026
+              </span>
+            </div>
+
+            <Reveal className="mt-8 text-center">
+              <div className="relative mx-auto flex w-fit items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  className="absolute -inset-6 -z-10 rounded-full bg-amber-400/20 blur-3xl"
+                />
+                <motion.span
+                  initial={{ scale: 0.9, opacity: 0.6 }}
+                  animate={{ scale: [1, 1.06, 1], opacity: [0.6, 0.9, 0.6] }}
+                  transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute -inset-4 -z-10 rounded-full bg-gradient-to-r from-amber-400/25 via-fuchsia-400/20 to-violet-400/25 blur-2xl"
+                  aria-hidden="true"
+                />
+                <p className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-400/15 px-5 py-2 text-[11px] font-bold tracking-[0.24em] text-amber-100 shadow-[0_0_30px_-8px_rgba(245,158,11,0.8)] backdrop-blur">
+                  <Trophy className="h-4 w-4" /> PRIZE POOL
+                </p>
+              </div>
+
+              <p className="mt-5 font-display text-5xl font-extrabold leading-none tracking-tight sm:text-6xl md:text-7xl">
+                <span className="bg-gradient-to-r from-amber-200 via-fuchsia-200 to-violet-200 bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(245,158,11,0.35)]">
+                  ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}
+                </span>
+              </p>
+              <p className="mt-3 font-display text-lg font-semibold text-white/90 sm:text-xl">
+                Up for grabs across seven winning teams
+              </p>
+              <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-white/60">
+                The top three take the spotlight on the podium — but every place (1st to 7th) wins cash.
+              </p>
+            </Reveal>
+
+            {/* Top three podium */}
+            <Stagger className="mx-auto mt-10 grid max-w-4xl items-stretch gap-4 sm:grid-cols-3">
+              {ANIMATE.PRIZES.slice(0, 3).map((prize, i) => {
+                const accents = [
+                  { wrap: "from-amber-400/60 via-amber-200/30 to-amber-500/50", card: "border-amber-300/50 bg-amber-300/[0.10]", bar: "from-amber-200 to-amber-400", glow: "group-hover:shadow-[0_24px_70px_-18px_rgba(245,158,11,0.75)]", ring: "ring-amber-300/40" },
+                  { wrap: "from-slate-300/60 via-slate-100/30 to-slate-400/50", card: "border-slate-200/40 bg-slate-200/[0.08]", bar: "from-slate-100 to-slate-300", glow: "group-hover:shadow-[0_24px_70px_-18px_rgba(226,232,240,0.55)]", ring: "ring-slate-200/40" },
+                  { wrap: "from-orange-400/60 via-amber-300/30 to-orange-600/50", card: "border-orange-300/50 bg-orange-400/[0.10]", bar: "from-orange-200 to-orange-400", glow: "group-hover:shadow-[0_24px_70px_-18px_rgba(249,115,22,0.7)]", ring: "ring-orange-300/40" },
+                ][i];
+                return (
+                  <motion.div key={prize.place} variants={itemVariants} className={`group ${i === 0 ? "sm:-translate-y-2" : ""}`}>
+                    <div className={`rounded-3xl bg-gradient-to-b p-[1.5px] ${accents.wrap}`}>
+                      <div
+                        className={`relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[calc(1.5rem-1px)] border px-6 py-7 text-center backdrop-blur-xl transition-all duration-300 group-hover:-translate-y-1 ${accents.card} ${accents.glow}`}
+                      >
+                        <div
+                          aria-hidden="true"
+                          className={`absolute inset-x-6 top-0 h-px bg-gradient-to-r ${accents.bar} opacity-80`}
+                        />
+                        {i === 0 && (
+                          <span className="mb-2 inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-amber-100">
+                            <Sparkles className="h-3 w-3" /> Champion
+                          </span>
+                        )}
+                        <div className="text-4xl drop-shadow-[0_0_18px_rgba(255,255,255,0.25)]" aria-hidden="true">{prize.medal}</div>
+                        <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-white/60">
+                          {prize.label}
+                        </p>
+                        <p className="mt-1 font-display text-4xl font-extrabold">
+                          ₹{prize.amount.toLocaleString("en-IN")}
+                        </p>
+                        <span className={`mt-4 inline-block h-1 w-16 rounded-full bg-gradient-to-r ${accents.bar}`} />
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </Stagger>
+
+            {/* 4th–7th */}
+            <Stagger className="mx-auto mt-5 grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {ANIMATE.PRIZES.slice(3).map((prize) => (
+                <motion.div
+                  key={prize.place}
+                  variants={itemVariants}
+                  className="group flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur transition hover:border-amber-300/30 hover:bg-white/[0.07]"
+                >
+                  <span className="text-sm font-semibold text-white/70">{prize.label}</span>
+                  <span className="font-display text-lg font-bold text-violet-100 transition group-hover:text-amber-200">
+                    ₹{prize.amount.toLocaleString("en-IN")}
+                  </span>
+                </motion.div>
+              ))}
+            </Stagger>
+
+            <Reveal delay={0.1}>
+              <div className="mx-auto mt-8 flex w-fit items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-5 py-2 text-center text-xs text-white/70">
+                <Trophy className="h-4 w-4 text-amber-300" />
+                Total prize pool{" "}
+                <span className="font-bold text-amber-200">₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}</span>{" "}
+                · distributed across the top seven teams.
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
         <section className="relative overflow-hidden bg-[#07040f] text-white">
           <QuantumGrid />
           <QuantumParticles density={70} />
@@ -334,113 +450,6 @@ export function AnimatePage() {
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* PRIZE POOL — ₹10,000 (shown first to attract participants) */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#0a0518] via-[#0b061e] to-[#07040f] text-white">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(820px 420px at 50% -6%, rgba(245,158,11,0.28), transparent 60%), radial-gradient(680px 340px at 6% 100%, rgba(139,92,246,0.22), transparent 62%), radial-gradient(560px 300px at 96% 20%, rgba(253,128,44,0.16), transparent 60%)",
-            }}
-          />
-          <div className="container-site relative z-10 py-14 md:py-20">
-            <Reveal className="text-center">
-              <div className="relative mx-auto flex w-fit items-center justify-center">
-                <span
-                  aria-hidden="true"
-                  className="absolute -inset-6 -z-10 rounded-full bg-amber-400/20 blur-3xl"
-                />
-                <motion.span
-                  initial={{ scale: 0.9, opacity: 0.6 }}
-                  animate={{ scale: [1, 1.06, 1], opacity: [0.6, 0.9, 0.6] }}
-                  transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute -inset-4 -z-10 rounded-full bg-gradient-to-r from-amber-400/25 via-fuchsia-400/20 to-violet-400/25 blur-2xl"
-                  aria-hidden="true"
-                />
-                <p className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-400/15 px-5 py-2 text-[11px] font-bold tracking-[0.24em] text-amber-100 shadow-[0_0_30px_-8px_rgba(245,158,11,0.8)] backdrop-blur">
-                  <Trophy className="h-4 w-4" /> PRIZE POOL
-                </p>
-              </div>
-
-              <p className="mt-5 font-display text-5xl font-extrabold leading-none tracking-tight sm:text-6xl md:text-7xl">
-                <span className="bg-gradient-to-r from-amber-200 via-fuchsia-200 to-violet-200 bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(245,158,11,0.35)]">
-                  ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}
-                </span>
-              </p>
-              <p className="mt-3 font-display text-lg font-semibold text-white/90 sm:text-xl">
-                Up for grabs across seven winning teams
-              </p>
-              <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-white/60">
-                The top three take the spotlight on the podium — but every place (1st to 7th) wins cash.
-              </p>
-            </Reveal>
-
-            {/* Top three podium */}
-            <Stagger className="mx-auto mt-10 grid max-w-4xl items-stretch gap-4 sm:grid-cols-3">
-              {ANIMATE.PRIZES.slice(0, 3).map((prize, i) => {
-                const accents = [
-                  { wrap: "from-amber-400/60 via-amber-200/30 to-amber-500/50", card: "border-amber-300/50 bg-amber-300/[0.10]", bar: "from-amber-200 to-amber-400", glow: "group-hover:shadow-[0_24px_70px_-18px_rgba(245,158,11,0.75)]", ring: "ring-amber-300/40" },
-                  { wrap: "from-slate-300/60 via-slate-100/30 to-slate-400/50", card: "border-slate-200/40 bg-slate-200/[0.08]", bar: "from-slate-100 to-slate-300", glow: "group-hover:shadow-[0_24px_70px_-18px_rgba(226,232,240,0.55)]", ring: "ring-slate-200/40" },
-                  { wrap: "from-orange-400/60 via-amber-300/30 to-orange-600/50", card: "border-orange-300/50 bg-orange-400/[0.10]", bar: "from-orange-200 to-orange-400", glow: "group-hover:shadow-[0_24px_70px_-18px_rgba(249,115,22,0.7)]", ring: "ring-orange-300/40" },
-                ][i];
-                return (
-                  <motion.div key={prize.place} variants={itemVariants} className={`group ${i === 0 ? "sm:-translate-y-2" : ""}`}>
-                    <div className={`rounded-3xl bg-gradient-to-b p-[1.5px] ${accents.wrap}`}>
-                      <div
-                        className={`relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[calc(1.5rem-1px)] border px-6 py-7 text-center backdrop-blur-xl transition-all duration-300 group-hover:-translate-y-1 ${accents.card} ${accents.glow}`}
-                      >
-                        <div
-                          aria-hidden="true"
-                          className={`absolute inset-x-6 top-0 h-px bg-gradient-to-r ${accents.bar} opacity-80`}
-                        />
-                        {i === 0 && (
-                          <span className="mb-2 inline-flex items-center gap-1 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-amber-100">
-                            <Sparkles className="h-3 w-3" /> Champion
-                          </span>
-                        )}
-                        <div className="text-4xl drop-shadow-[0_0_18px_rgba(255,255,255,0.25)]" aria-hidden="true">{prize.medal}</div>
-                        <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-white/60">
-                          {prize.label}
-                        </p>
-                        <p className="mt-1 font-display text-4xl font-extrabold">
-                          ₹{prize.amount.toLocaleString("en-IN")}
-                        </p>
-                        <span className={`mt-4 inline-block h-1 w-16 rounded-full bg-gradient-to-r ${accents.bar}`} />
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </Stagger>
-
-            {/* 4th–7th */}
-            <Stagger className="mx-auto mt-5 grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {ANIMATE.PRIZES.slice(3).map((prize) => (
-                <motion.div
-                  key={prize.place}
-                  variants={itemVariants}
-                  className="group flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur transition hover:border-amber-300/30 hover:bg-white/[0.07]"
-                >
-                  <span className="text-sm font-semibold text-white/70">{prize.label}</span>
-                  <span className="font-display text-lg font-bold text-violet-100 transition group-hover:text-amber-200">
-                    ₹{prize.amount.toLocaleString("en-IN")}
-                  </span>
-                </motion.div>
-              ))}
-            </Stagger>
-
-            <Reveal delay={0.1}>
-              <div className="mx-auto mt-8 flex w-fit items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-5 py-2 text-center text-xs text-white/70">
-                <Trophy className="h-4 w-4 text-amber-300" />
-                Total prize pool{" "}
-                <span className="font-bold text-amber-200">₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}</span>{" "}
-                · distributed across the top seven teams.
-              </div>
-            </Reveal>
           </div>
         </section>
 
