@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Clapperboard,
-  Clock, Film, IndianRupee, Sparkles, Trophy, Users, Wand2,
+  ArrowLeft, ArrowRight, BadgeCheck, Brain, CalendarDays, Clapperboard,
+  Clock, Film, FlaskConical, Globe2, IndianRupee, Sparkles, Trophy,
+  Users, Wand2,
 } from "lucide-react";
 import { Layout } from "../components/Layout";
-import { Reveal } from "../components/Reveal";
+import { Reveal, Stagger, itemVariants } from "../components/Reveal";
 import { ANIMATE, isAnimatorRegistrationOpen, isAudienceRegistrationOpen } from "../config/animate";
 import { QuantumGrid, QuantumParticles } from "../components/qconnect/QuantumBackdrop";
 
@@ -333,6 +334,131 @@ export function AnimatePage() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* EVENT CONCEPT — IMAGINING TOMORROW */}
+        <section className="relative overflow-hidden bg-[#07040f] text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(720px 360px at 8% 0%, rgba(139,92,246,0.22), transparent 62%), radial-gradient(680px 320px at 95% 30%, rgba(34,211,238,0.14), transparent 60%)",
+            }}
+          />
+          <div className="container-site relative z-10 py-12 md:py-16">
+            <Reveal>
+              <p className="animate-step inline-flex items-center gap-2 rounded-full border border-violet-300/30 bg-violet-300/10 px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-violet-200">
+                <Sparkles className="h-4 w-4" /> EVENT CONCEPT · PREDICT THE FUTURE
+              </p>
+              <h2 className="mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl md:text-5xl">
+                <span className="bg-gradient-to-r from-violet-200 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
+                  {ANIMATE.CONCEPT.TITLE}
+                </span>
+              </h2>
+              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-white/70 md:text-base">
+                {ANIMATE.CONCEPT.INTRO}
+              </p>
+            </Reveal>
+
+            <Stagger className="mt-8 grid gap-4 sm:grid-cols-2">
+              {ANIMATE.CONCEPT.PILLARS.map((pillar, i) => {
+                const Icon = [Globe2, Users, Brain, FlaskConical][i % 4];
+                return (
+                  <motion.div key={pillar.title} variants={itemVariants} className="animate-glass p-5 md:p-6">
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-400/25 to-fuchsia-400/10 ring-1 ring-violet-300/30">
+                      <Icon className="h-6 w-6 text-violet-200" aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-3 font-display text-lg font-bold">{pillar.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-white/65">{pillar.body}</p>
+                  </motion.div>
+                );
+              })}
+            </Stagger>
+
+            <Reveal delay={0.1}>
+              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-white/60">
+                {ANIMATE.CONCEPT.OUTRO}
+              </p>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* PRIZE POOL — ₹10,000 */}
+        <section className="relative overflow-hidden bg-[#07040f] text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(760px 380px at 50% -10%, rgba(245,158,11,0.18), transparent 60%), radial-gradient(680px 320px at 8% 100%, rgba(139,92,246,0.16), transparent 60%)",
+            }}
+          />
+          <div className="container-site relative z-10 py-12 md:py-16">
+            <Reveal className="text-center">
+              <p className="animate-step inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-amber-200">
+                <Trophy className="h-4 w-4" /> PRIZE POOL
+              </p>
+              <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">
+                Compete for{" "}
+                <span className="bg-gradient-to-r from-amber-200 via-fuchsia-200 to-violet-200 bg-clip-text text-transparent">
+                  ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}
+                </span>
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/65">
+                Seven top teams take home a share of the pool — with the top three celebrated on the podium.
+              </p>
+            </Reveal>
+
+            {/* Top three podium */}
+            <Stagger className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-3">
+              {ANIMATE.PRIZES.slice(0, 3).map((prize, i) => {
+                const accents = [
+                  { card: "border-amber-300/40 bg-amber-300/[0.08]", bar: "from-amber-200 to-amber-400" },
+                  { card: "border-slate-200/30 bg-slate-200/[0.06]", bar: "from-slate-100 to-slate-300" },
+                  { card: "border-orange-300/40 bg-orange-400/[0.08]", bar: "from-orange-200 to-orange-400" },
+                ][i];
+                return (
+                  <motion.div
+                    key={prize.place}
+                    variants={itemVariants}
+                    className={`animate-glass relative overflow-hidden border p-6 text-center ${accents.card}`}
+                  >
+                    <div className="text-3xl" aria-hidden="true">{prize.medal}</div>
+                    <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-white/55">
+                      {prize.label}
+                    </p>
+                    <p className="mt-1 font-display text-3xl font-extrabold">
+                      ₹{prize.amount.toLocaleString("en-IN")}
+                    </p>
+                    <span className={`mt-3 inline-block h-1 w-16 rounded-full bg-gradient-to-r ${accents.bar}`} />
+                  </motion.div>
+                );
+              })}
+            </Stagger>
+
+            {/* 4th–7th */}
+            <Stagger className="mx-auto mt-4 grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {ANIMATE.PRIZES.slice(3).map((prize) => (
+                <motion.div
+                  key={prize.place}
+                  variants={itemVariants}
+                  className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur"
+                >
+                  <span className="text-sm font-semibold text-white/70">{prize.label}</span>
+                  <span className="font-display text-lg font-bold text-violet-100">
+                    ₹{prize.amount.toLocaleString("en-IN")}
+                  </span>
+                </motion.div>
+              ))}
+            </Stagger>
+
+            <Reveal delay={0.1}>
+              <p className="mt-8 text-center text-xs text-white/45">
+                Total prize pool: <span className="font-semibold text-amber-200">₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}</span> · distributed across the top seven teams.
+              </p>
+            </Reveal>
           </div>
         </section>
       </div>

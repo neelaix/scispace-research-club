@@ -84,6 +84,44 @@ export const ANIMATE = {
     "Scientific Imagination",
   ],
 
+  // Event concept — "Imagining Tomorrow".
+  CONCEPT: {
+    TITLE: "IMAGINING TOMORROW: THE FUTURE THROUGH TECHNOLOGY",
+    INTRO:
+      "Animate & Dominate 2026 invites you to look beyond the present and imagine what comes next. Participants must create original animated short stories that explore how future worlds, humanity and society could transform through technology, AI, science and innovation.",
+    OUTRO:
+      "We encourage research-based storytelling, boundless creativity and futuristic thinking — reflecting SciSpace Research Club's vision of research-driven imagination.",
+    PILLARS: [
+      {
+        title: "Future Worlds",
+        body: "Design vivid, original visions of the worlds humanity may inhabit — from smart cities and space frontiers to digital realities.",
+      },
+      {
+        title: "Humanity & Society",
+        body: "Explore how people, communities and cultures could evolve as technology reshapes the way we live, work and connect.",
+      },
+      {
+        title: "AI, Science & Innovation",
+        body: "Ground your story in emerging technology — artificial intelligence, robotics, biotech and scientific breakthroughs.",
+      },
+      {
+        title: "Research-Based Storytelling",
+        body: "Back your imagination with research and reasoning, turning credible ideas into compelling animated narratives.",
+      },
+    ] as const,
+  },
+
+  // Prize distribution — total equals PRIZE_POOL (₹10,000).
+  PRIZES: [
+    { place: 1, medal: "🥇", label: "1st Place", amount: 3500 },
+    { place: 2, medal: "🥈", label: "2nd Place", amount: 2500 },
+    { place: 3, medal: "🥉", label: "3rd Place", amount: 1800 },
+    { place: 4, medal: "", label: "4th Place", amount: 1000 },
+    { place: 5, medal: "", label: "5th Place", amount: 600 },
+    { place: 6, medal: "", label: "6th Place", amount: 350 },
+    { place: 7, medal: "", label: "7th Place", amount: 250 },
+  ] as const,
+
   RULES: [
     "Teams must have 3–4 currently enrolled VIT-AP students.",
     "The challenge runs for 7 days from the official start date.",
