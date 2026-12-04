@@ -11,10 +11,11 @@ export async function gasCall<T = unknown>(
   payload: Record<string, unknown> = {},
   timeoutMs = 45_000,
 ): Promise<T> {
-  const url    = process.env.ANIMATE_GAS_URL;
-  const secret = process.env.ANIMATE_GAS_SECRET;
+  const url    = process.env.ANIMATE_GAS_URL?.trim();
+  const secret = process.env.ANIMATE_GAS_SECRET?.trim();
 
-  if (!url || !secret) throw new Error("ANIMATE backend not configured.");
+  if (!url) throw new Error("ANIMATE_GAS_URL is not configured (server-side env).");
+  if (!secret) throw new Error("ANIMATE_GAS_SECRET is not configured (server-side env).");
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);

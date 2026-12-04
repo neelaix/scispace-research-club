@@ -30,6 +30,9 @@ export const APPLICATION_ID_RE = /^ANIM-2026-\d{6}$/;
 export const TEAM_ID_RE = /^TEAM-ANIM-2026-\d{3}$/;
 export const AUDIENCE_ID_RE = /^AUD-2026-\d{6}$/;
 
+/** UPI transaction / UTR reference supplied by the registrant. */
+export const PAYMENT_REFERENCE_RE = /^[A-Z0-9._-]{6,40}$/;
+
 export const EXPERIENCE_LEVELS = ["None", "Beginner", "Intermediate", "Advanced"] as const;
 export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number];
 

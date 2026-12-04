@@ -4,7 +4,7 @@
  */
 
 import { sanitizeString, isValidEmail, isValidPhone } from "../_security.js";
-import { EXPERIENCE_LEVELS, TEAM_SIZE_MAX, TEAM_SIZE_MIN } from "./_config.js";
+import { EXPERIENCE_LEVELS, PAYMENT_REFERENCE_RE, TEAM_SIZE_MAX, TEAM_SIZE_MIN } from "./_config.js";
 import type { ExperienceLevel } from "./_config.js";
 
 export interface MemberInput {
@@ -96,6 +96,17 @@ export function parseTeam(raw: unknown): { team?: TeamInput; error?: string } {
       experienceNotes,
     },
   };
+}
+
+/**
+ * Normalizes and validates the UPI payment reference / UTR. Required on every
+ * submission so the organisers can match a payment to a registrant.
+ */
+export function parsePaymentReference(raw: unknown): { value?: string; error?: string } {
+  const ref = sanitizeString(raw, 40).toUpperCase();
+  if (!PAYMENT_REFERENCE_RE.test(ref))
+    return { error: "Enter a valid UPI payment reference / UTR (6–40 characters)." };
+  return { value: ref };
 }
 
 /** Human-readable experience summary for the Sheet. */

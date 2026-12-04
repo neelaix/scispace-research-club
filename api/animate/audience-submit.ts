@@ -19,7 +19,7 @@ import { getLiveViewerCounts } from "./_viewers.js";
 import {
   isAudienceRegistrationOpen, AUDIENCE_CLOSED_MESSAGE, AUDIENCE_SLOTS_FULL_MESSAGE, VIEWER_FEE,
 } from "./_config.js";
-import { parseViewer } from "./_validate.js";
+import { parseViewer, parsePaymentReference } from "./_validate.js";
 import { handleCors, setSecurityHeaders, rateLimit, safeError } from "../_security.js";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -49,6 +49,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // ── 2. Tick confirmation ────────────────────────────────────────────────
     if (body.uploadedConfirmed !== true && body.confirmed !== true)
       return safeError(res, 400, "Please tick “I have uploaded my payment screenshot” to continue.");
+
+    // ── 2b. Payment reference / UTR ─────────────────────────────────────────
+    const ref = parsePaymentReference(body.paymentReference);
+    if (!ref.value) return safeError(res, 400, ref.error || "Enter a valid UPI payment reference / UTR.");
 
     // ── 3. Screenshot ───────────────────────────────────────────────────────
     const shot = (body.screenshot as Record<string, unknown> | undefined) ?? {};
@@ -121,6 +125,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         paymentStatus: "PENDING",
         audienceStatus: "PENDING",
         screenshotFileId: fileId,
+        paymentReference: ref.value,
+        screenshotUrl: fileUrl,
       });
     } catch (e) {
       const msg = (e as Error).message ?? "";

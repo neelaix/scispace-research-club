@@ -5,17 +5,17 @@
  * Q-Connect integrations are completely untouched.
  *
  * PURPOSE: Manual UPI flow for animator team + audience registration.
- *   1. `saveLead`            — Step 1 team details → LEADS tab.
- *   2. `uploadScreenshot`    — payment screenshot → Drive folder (team + audience).
- *   3. `savePending`         — Step 2 team row → TEAMS tab with PENDING status.
- *   4. `get` / `list` / `stats` — read helpers for the website/admin.
- *   5. `approveTeam`         — atomically allocates a Team ID and creates the
- *                              team's dedicated Drive submission folder.
- *   6. `rejectTeam`          — marks a team application REJECTED (frees a slot).
- *   7. `saveAudiencePending` — audience row → AUDIENCE tab with PENDING status.
+ *   1. `saveLead`              — Step 1 team details → LEADS tab.
+ *   2. `uploadScreenshot`      — payment screenshot → Drive payment folder.
+ *   3. `savePending`           — Step 2 team row → Team_Registrations (PENDING).
+ *   4. `get` / `list` / `stats`— read helpers for the website/admin.
+ *   5. `approveTeam`           — atomically allocates a Team ID and creates the
+ *                                team's dedicated Drive submission folder.
+ *   6. `rejectTeam`            — marks a team application REJECTED (frees slot).
+ *   7. `saveAudiencePending`   — viewer row → Individual_Registrations (PENDING).
  *   8. `getAudience` / `listAudience` / `statsAudience` — audience read helpers.
- *   9. `approveAudience`     — marks an audience pass CONFIRMED.
- *  10. `rejectAudience`      — marks an audience pass REJECTED (frees a seat).
+ *   9. `approveAudience`       — marks an audience pass CONFIRMED.
+ *  10. `rejectAudience`        — marks an audience pass REJECTED (frees a seat).
  *
  * SETUP (one-time, ~5 min):
  * 1. Create a NEW Google Spreadsheet. Copy its ID from the URL.
@@ -30,69 +30,86 @@
  *      GAS_SECRET            = <long random string — must match ANIMATE_GAS_SECRET in Vercel>
  *      MAX_TEAMS             = 15 (optional override; defaults to 15)
  *      MAX_VIEWERS           = 600 (optional override; defaults to 600)
- * 5. Deploy → New deployment → Web app
+ *      TEAM_SHEET_NAME       = Team_Registrations (optional override)
+ *      AUDIENCE_SHEET_NAME   = Individual_Registrations (optional override)
+ * 5. In the editor run `initializeSheets()` once to create the tabs.
+ * 6. Deploy → New deployment → Web app
  *      Execute as : Me
  *      Who has access : Anyone
- * 6. Copy the /exec URL → Vercel env ANIMATE_GAS_URL
+ * 7. Copy the /exec URL → Vercel env ANIMATE_GAS_URL
  *
- * TEAMS tab (auto-created):
- *   Application ID | Team Name | Leader Name | Leader Reg No | Leader Phone |
- *   Leader Email | M2 Name | M2 Reg | M2 Email | M3 Name | M3 Reg | M3 Email |
- *   M4 Name | M4 Reg | M4 Email | Team Size | Experience | Experience Notes |
- *   Amount | Payment Status | Team Status | Team ID | Drive Folder URL |
- *   Screenshot File ID | Submitted At | Confirmed At
+ * Team_Registrations tab (auto-created):
+ *   Application ID | Team ID | Team Name | Leader Name | Leader Reg No |
+ *   Leader Phone | Leader Email | Member 2 Name | Member 2 Reg No |
+ *   Member 2 Phone | Member 2 Email | Member 3 Name | Member 3 Reg No |
+ *   Member 3 Phone | Member 3 Email | Member 4 Name | Member 4 Reg No |
+ *   Member 4 Phone | Member 4 Email | Team Size | Experience |
+ *   Experience Notes | Amount | Payment Reference | Screenshot Link |
+ *   Screenshot File ID | Payment Verification Status | Registration Status |
+ *   Drive Folder URL | Submitted At | Confirmed At
  *
- * LEADS tab (auto-created):
+ * Individual_Registrations tab (auto-created):
+ *   Audience ID | Full Name | VIT Reg No | Branch | Year | Email | Phone |
+ *   Amount | Payment Reference | Screenshot Link | Screenshot File ID |
+ *   Payment Verification Status | Registration Status | Submitted At |
+ *   Confirmed At
+ *
+ * LEADS tab (internal Step-1 buffer; auto-created):
  *   Lead ID | Team Name | Leader Name | Leader Reg No | Leader Phone |
  *   Leader Email | Team Size | Members | Experience | Notes | Saved At
- *
- * TEAM_CONTACTS tab (auto-created — existing TEAMS columns are unchanged):
- *   Application ID | M2 Phone | M3 Phone | M4 Phone | Saved At
- *
- * AUDIENCE tab (auto-created):
- *   Audience ID | Full Name | Reg No | Branch | Year | Email | Phone |
- *   Amount | Payment Status | Audience Status | Screenshot File ID |
- *   Submitted At | Confirmed At
  *
  * Drive structure:
  *   SUBMISSIONS_FOLDER_ID/
  *     TEAM-ANIM-2026-001_<team-slug>/
  *     TEAM-ANIM-2026-002_<team-slug>/ ...
+ *
+ * SAFETY: tabs are only created when missing. If a tab already exists with a
+ * different header row, the script refuses to write to it and returns a clear
+ * error instead of overwriting existing data.
  */
 
-// ─── Column map (1-based) ────────────────────────────────────────────────────
+// ─── Tab names (overridable via Script Properties) ───────────────────────────
+var TEAM_SHEET_DEFAULT = "Team_Registrations";
+var AUDIENCE_SHEET_DEFAULT = "Individual_Registrations";
+var LEADS_SHEET_NAME = "LEADS";
+
+// ─── Column map (1-based) · Team_Registrations ───────────────────────────────
 var TEAM_COLS = {
   APPLICATION_ID: 1,
-  TEAM_NAME: 2,
-  LEADER_NAME: 3,
-  LEADER_REG: 4,
-  LEADER_PHONE: 5,
-  LEADER_EMAIL: 6,
-  M2_NAME: 7, M2_REG: 8, M2_EMAIL: 9,
-  M3_NAME: 10, M3_REG: 11, M3_EMAIL: 12,
-  M4_NAME: 13, M4_REG: 14, M4_EMAIL: 15,
-  TEAM_SIZE: 16,
-  EXPERIENCE: 17,
-  EXPERIENCE_NOTES: 18,
-  AMOUNT: 19,
-  PAYMENT_STATUS: 20,
-  TEAM_STATUS: 21,
-  TEAM_ID: 22,
-  DRIVE_FOLDER_URL: 23,
-  SCREENSHOT_FILE_ID: 24,
-  SUBMITTED_AT: 25,
-  CONFIRMED_AT: 26,
-  TOTAL: 26
+  TEAM_ID: 2,
+  TEAM_NAME: 3,
+  LEADER_NAME: 4,
+  LEADER_REG: 5,
+  LEADER_PHONE: 6,
+  LEADER_EMAIL: 7,
+  M2_NAME: 8, M2_REG: 9, M2_PHONE: 10, M2_EMAIL: 11,
+  M3_NAME: 12, M3_REG: 13, M3_PHONE: 14, M3_EMAIL: 15,
+  M4_NAME: 16, M4_REG: 17, M4_PHONE: 18, M4_EMAIL: 19,
+  TEAM_SIZE: 20,
+  EXPERIENCE: 21,
+  EXPERIENCE_NOTES: 22,
+  AMOUNT: 23,
+  PAYMENT_REFERENCE: 24,
+  SCREENSHOT_LINK: 25,
+  SCREENSHOT_FILE_ID: 26,
+  PAYMENT_VERIFICATION: 27,
+  REGISTRATION_STATUS: 28,
+  DRIVE_FOLDER_URL: 29,
+  SUBMITTED_AT: 30,
+  CONFIRMED_AT: 31,
+  TOTAL: 31
 };
 
 var TEAM_HEADERS = [
-  "Application ID", "Team Name", "Leader Name", "Leader Reg No", "Leader Phone",
-  "Leader Email", "Member 2 Name", "Member 2 Reg", "Member 2 Email",
-  "Member 3 Name", "Member 3 Reg", "Member 3 Email",
-  "Member 4 Name", "Member 4 Reg", "Member 4 Email",
+  "Application ID", "Team ID", "Team Name", "Leader Name", "Leader Reg No",
+  "Leader Phone", "Leader Email",
+  "Member 2 Name", "Member 2 Reg No", "Member 2 Phone", "Member 2 Email",
+  "Member 3 Name", "Member 3 Reg No", "Member 3 Phone", "Member 3 Email",
+  "Member 4 Name", "Member 4 Reg No", "Member 4 Phone", "Member 4 Email",
   "Team Size", "Experience", "Experience Notes", "Amount",
-  "Payment Status", "Team Status", "Team ID", "Drive Folder URL",
-  "Screenshot File ID", "Submitted At", "Confirmed At"
+  "Payment Reference", "Screenshot Link", "Screenshot File ID",
+  "Payment Verification Status", "Registration Status", "Drive Folder URL",
+  "Submitted At", "Confirmed At"
 ];
 
 var LEAD_HEADERS = [
@@ -100,11 +117,7 @@ var LEAD_HEADERS = [
   "Leader Email", "Team Size", "Members", "Experience", "Notes", "Saved At"
 ];
 
-// Existing TEAMS columns are untouched. Member phones live in a side tab.
-var TEAM_CONTACT_HEADERS = [
-  "Application ID", "Member 2 Phone", "Member 3 Phone", "Member 4 Phone", "Saved At"
-];
-
+// ─── Column map (1-based) · Individual_Registrations ─────────────────────────
 var AUDIENCE_COLS = {
   AUDIENCE_ID: 1,
   FULL_NAME: 2,
@@ -114,23 +127,24 @@ var AUDIENCE_COLS = {
   EMAIL: 6,
   PHONE: 7,
   AMOUNT: 8,
-  PAYMENT_STATUS: 9,
-  AUDIENCE_STATUS: 10,
+  PAYMENT_REFERENCE: 9,
+  SCREENSHOT_LINK: 10,
   SCREENSHOT_FILE_ID: 11,
-  SUBMITTED_AT: 12,
-  CONFIRMED_AT: 13,
-  TOTAL: 13
+  PAYMENT_VERIFICATION: 12,
+  REGISTRATION_STATUS: 13,
+  SUBMITTED_AT: 14,
+  CONFIRMED_AT: 15,
+  TOTAL: 15
 };
 
 var AUDIENCE_HEADERS = [
-  "Audience ID", "Full Name", "Reg No", "Branch", "Year", "Email", "Phone",
-  "Amount", "Payment Status", "Audience Status", "Screenshot File ID",
-  "Submitted At", "Confirmed At"
+  "Audience ID", "Full Name", "VIT Reg No", "Branch", "Year", "Email", "Phone",
+  "Amount", "Payment Reference", "Screenshot Link", "Screenshot File ID",
+  "Payment Verification Status", "Registration Status", "Submitted At",
+  "Confirmed At"
 ];
 
-var MAX_TEAMS = 15;
-var MAX_VIEWERS = 600;
-
+var PAYMENT_REF_RE = /^[A-Z0-9._-]{6,40}$/;
 var EXPERIENCE_LEVELS = ["None", "Beginner", "Intermediate", "Advanced"];
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -145,25 +159,132 @@ function ok_(obj) {
 }
 function err_(msg) { return ok_({ ok: false, error: msg }); }
 
-function makeSheet_(name, headers) {
+function maxTeams_() { return Number(prop_("MAX_TEAMS", "15")) || 15; }
+function maxViewers_() { return Number(prop_("MAX_VIEWERS", "600")) || 600; }
+
+/**
+ * Returns the named sheet, creating it with the expected headers when missing.
+ * Throws (instead of writing) if an existing sheet has a different schema, so
+ * a pre-existing integration is never silently corrupted.
+ */
+function getSheet_(name, headers) {
   var ss = SpreadsheetApp.openById(prop_("SPREADSHEET_ID", ""));
   var s = ss.getSheetByName(name);
+
   if (!s) {
     s = ss.insertSheet(name);
-    s.appendRow(headers);
+    if (s.getMaxColumns() < headers.length) {
+      s.insertColumnsAfter(s.getMaxColumns(), headers.length - s.getMaxColumns());
+    }
+    s.getRange(1, 1, 1, headers.length).setValues([headers]);
     s.setFrozenRows(1);
     s.getRange(1, 1, 1, headers.length)
       .setFontWeight("bold")
       .setBackground("#160b28")
       .setFontColor("#c4b5fd");
+    return s;
+  }
+
+  if (s.getLastRow() === 0) {
+    if (s.getMaxColumns() < headers.length) {
+      s.insertColumnsAfter(s.getMaxColumns(), headers.length - s.getMaxColumns());
+    }
+    s.getRange(1, 1, 1, headers.length).setValues([headers]);
+    s.setFrozenRows(1);
+    return s;
+  }
+
+  var readCols = Math.min(Math.max(1, s.getLastColumn()), headers.length);
+  var existing = s.getRange(1, 1, 1, readCols).getValues()[0];
+  for (var i = 0; i < headers.length; i++) {
+    var have = String(existing[i] === undefined ? "" : existing[i]).trim();
+    if (have !== headers[i]) {
+      throw new Error(
+        'Sheet "' + name + '" has an unexpected header in column ' + (i + 1) +
+        ' (found "' + have + '", expected "' + headers[i] + '"). ' +
+        'Create a fresh tab, migrate the data manually, or point the matching ' +
+        'sheet-name Script Property at a new tab.'
+      );
+    }
   }
   return s;
 }
 
-function teamsSheet_() { return makeSheet_("TEAMS", TEAM_HEADERS); }
-function leadsSheet_() { return makeSheet_("LEADS", LEAD_HEADERS); }
-function contactsSheet_() { return makeSheet_("TEAM_CONTACTS", TEAM_CONTACT_HEADERS); }
-function audienceSheet_() { return makeSheet_("AUDIENCE", AUDIENCE_HEADERS); }
+function teamsSheet_() {
+  return getSheet_(prop_("TEAM_SHEET_NAME", TEAM_SHEET_DEFAULT), TEAM_HEADERS);
+}
+function leadsSheet_() {
+  return getSheet_(LEADS_SHEET_NAME, LEAD_HEADERS);
+}
+function audienceSheet_() {
+  return getSheet_(prop_("AUDIENCE_SHEET_NAME", AUDIENCE_SHEET_DEFAULT), AUDIENCE_HEADERS);
+}
+
+/** Creates both registration tabs (and the LEADS buffer) ahead of time. */
+function initializeSheets() {
+  var team = teamsSheet_();
+  var audience = audienceSheet_();
+  leadsSheet_();
+  var msg = "Initialized: " + team.getName() + ", " + audience.getName() + ", " + LEADS_SHEET_NAME;
+  Logger.log(msg);
+  return msg;
+}
+
+/**
+ * One-time setup helper — run manually from the Apps Script editor.
+ * Sets the Animate & Dominate 2026 resource IDs / limits in Script Properties
+ * and generates a strong GAS_SECRET only if one is not already set.
+ *
+ * The generated secret is NEVER logged, returned, or written to source. Read it
+ * afterwards from Project Settings → Script Properties and store the same value
+ * in Vercel as ANIMATE_GAS_SECRET.
+ */
+function configureAnimateProperties() {
+  var props = PropertiesService.getScriptProperties();
+
+  props.setProperties({
+    SPREADSHEET_ID: "1c6gh-A9VQFYk3jp0Pkhnl_xTTl4f5HOBEFk0cjwC-y0",
+    PAYMENT_FOLDER_ID: "1wKpg6Wal48dVOamr-PCi9Bz_3vkMD5uO",
+    SUBMISSIONS_FOLDER_ID: "1qhTOj1CjX3z_gNc0VywzxopLatwFOitf",
+    MAX_TEAMS: "15",
+    MAX_VIEWERS: "600"
+  }, false);
+
+  if (!props.getProperty("GAS_SECRET")) {
+    props.setProperty("GAS_SECRET", Utilities.getUuid() + "-" + Utilities.getUuid());
+  }
+
+  var msg = "Configured Animate properties. GAS_SECRET is set — read it from Script Properties (not shown here) and use it as ANIMATE_GAS_SECRET.";
+  Logger.log(msg);
+  return msg;
+}
+
+/**
+ * Read-only configuration check — run manually. Confirms the spreadsheet and
+ * both Drive folders are reachable. Never modifies data.
+ */
+function verifyConfiguration() {
+  var props = PropertiesService.getScriptProperties();
+  var required = ["SPREADSHEET_ID", "PAYMENT_FOLDER_ID", "SUBMISSIONS_FOLDER_ID", "GAS_SECRET"];
+  var missing = [];
+  for (var i = 0; i < required.length; i++) {
+    if (!props.getProperty(required[i])) missing.push(required[i]);
+  }
+  if (missing.length) {
+    var missingMsg = "Missing Script Properties: " + missing.join(", ");
+    Logger.log(missingMsg);
+    return missingMsg;
+  }
+
+  var ss = SpreadsheetApp.openById(props.getProperty("SPREADSHEET_ID"));
+  var pay = DriveApp.getFolderById(props.getProperty("PAYMENT_FOLDER_ID"));
+  var sub = DriveApp.getFolderById(props.getProperty("SUBMISSIONS_FOLDER_ID"));
+  var msg = "OK — Spreadsheet: " + ss.getName() +
+    " | Payment folder: " + pay.getName() +
+    " | Submissions folder: " + sub.getName();
+  Logger.log(msg);
+  return msg;
+}
 
 function findTeamRow_(applicationId) {
   var sh = teamsSheet_();
@@ -194,7 +315,7 @@ function teamRegExists_(regs) {
   if (last < 2) return false;
   var vals = sh.getRange(2, 1, last - 1, TEAM_COLS.TOTAL).getValues();
   for (var i = 0; i < vals.length; i++) {
-    var status = String(vals[i][TEAM_COLS.TEAM_STATUS - 1] || "").toUpperCase();
+    var status = String(vals[i][TEAM_COLS.REGISTRATION_STATUS - 1] || "").toUpperCase();
     if (status === "REJECTED") continue;
     var existing = [
       vals[i][TEAM_COLS.LEADER_REG - 1],
@@ -219,7 +340,7 @@ function countTeams_() {
     for (var i = 0; i < vals.length; i++) {
       var id = String(vals[i][0] || "");
       if (/^ANIM-2026-999\d{3}$/.test(id)) continue; // test rows
-      var st = String(vals[i][TEAM_COLS.TEAM_STATUS - 1] || "").toUpperCase();
+      var st = String(vals[i][TEAM_COLS.REGISTRATION_STATUS - 1] || "").toUpperCase();
       if (st !== "REJECTED") active++;
     }
   }
@@ -235,7 +356,7 @@ function countAudience_() {
     for (var i = 0; i < vals.length; i++) {
       var id = String(vals[i][0] || "");
       if (/^AUD-2026-999\d{3}$/.test(id)) continue; // test rows
-      var st = String(vals[i][AUDIENCE_COLS.AUDIENCE_STATUS - 1] || "").toUpperCase();
+      var st = String(vals[i][AUDIENCE_COLS.REGISTRATION_STATUS - 1] || "").toUpperCase();
       if (st !== "REJECTED") active++;
     }
   }
@@ -249,7 +370,7 @@ function audienceExists_(reg, email) {
   if (last < 2) return false;
   var vals = sh.getRange(2, 1, last - 1, AUDIENCE_COLS.TOTAL).getValues();
   for (var i = 0; i < vals.length; i++) {
-    var st = String(vals[i][AUDIENCE_COLS.AUDIENCE_STATUS - 1] || "").toUpperCase();
+    var st = String(vals[i][AUDIENCE_COLS.REGISTRATION_STATUS - 1] || "").toUpperCase();
     if (st === "REJECTED") continue;
     var rReg = String(vals[i][AUDIENCE_COLS.REG_NO - 1] || "").toUpperCase();
     var rEmail = String(vals[i][AUDIENCE_COLS.EMAIL - 1] || "").toLowerCase();
@@ -288,6 +409,12 @@ function membersSummary_(members) {
     parts.push("M" + (i + 2) + ": " + m.fullName + " (" + m.registrationNumber + ", " + m.email + ", " + (m.phone || "-") + ", " + m.experience + ")");
   }
   return parts.join(" | ");
+}
+
+/** Returns the normalized payment reference, or "" when invalid. */
+function normalizePaymentRef_(val) {
+  var ref = String(val || "").trim().toUpperCase().slice(0, 40);
+  return PAYMENT_REF_RE.test(ref) ? ref : "";
 }
 
 /**
@@ -429,30 +556,30 @@ function handleSavePending_(body) {
     if (!v.team) return err_(v.error);
     var t = v.team;
 
+    var paymentRef = normalizePaymentRef_(body.paymentReference);
+    if (!paymentRef) return err_("Enter a valid UPI payment reference / UTR (6-40 characters).");
+
     var regs = [t.leaderReg];
     for (var ri = 0; ri < t.members.length; ri++) regs.push(t.members[ri].registrationNumber);
     if (teamRegExists_(regs)) return err_("This registration number is already registered for a team.");
 
-    if (countTeams_() >= MAX_TEAMS) return err_("All " + MAX_TEAMS + " team slots are filled.");
+    if (countTeams_() >= maxTeams_()) return err_("All " + maxTeams_() + " team slots are filled.");
 
     var m2 = t.members[0] || {};
     var m3 = t.members[1] || {};
     var m4 = t.members[2] || {};
 
     teamsSheet_().appendRow([
-      id, t.teamName, t.leaderName, t.leaderReg, t.leaderPhone, t.leaderEmail,
-      m2.fullName || "", m2.registrationNumber || "", m2.email || "",
-      m3.fullName || "", m3.registrationNumber || "", m3.email || "",
-      m4.fullName || "", m4.registrationNumber || "", m4.email || "",
+      id, "", t.teamName, t.leaderName, t.leaderReg, t.leaderPhone, t.leaderEmail,
+      m2.fullName || "", m2.registrationNumber || "", m2.phone || "", m2.email || "",
+      m3.fullName || "", m3.registrationNumber || "", m3.phone || "", m3.email || "",
+      m4.fullName || "", m4.registrationNumber || "", m4.phone || "", m4.email || "",
       t.teamSize, t.experienceSummary, t.experienceNotes,
       Number(body.amount) || 200,
-      "PENDING", "PENDING", "", "", String(body.screenshotFileId || ""),
-      new Date(), ""
-    ]);
-
-    // Member phones are stored in a side tab so the TEAMS columns stay intact.
-    contactsSheet_().appendRow([
-      id, m2.phone || "", m3.phone || "", m4.phone || "", new Date()
+      paymentRef,
+      String(body.screenshotUrl || ""),
+      String(body.screenshotFileId || ""),
+      "PENDING", "PENDING", "", new Date(), ""
     ]);
 
     return ok_({ ok: true, saved: true, applicationId: id });
@@ -465,6 +592,7 @@ function handleSavePending_(body) {
 function rowToTeam_(v) {
   return {
     applicationId: String(v[TEAM_COLS.APPLICATION_ID - 1] || ""),
+    teamId: String(v[TEAM_COLS.TEAM_ID - 1] || ""),
     teamName: String(v[TEAM_COLS.TEAM_NAME - 1] || ""),
     leaderName: String(v[TEAM_COLS.LEADER_NAME - 1] || ""),
     leaderRegNo: String(v[TEAM_COLS.LEADER_REG - 1] || ""),
@@ -474,9 +602,10 @@ function rowToTeam_(v) {
     experienceSummary: String(v[TEAM_COLS.EXPERIENCE - 1] || ""),
     experienceNotes: String(v[TEAM_COLS.EXPERIENCE_NOTES - 1] || ""),
     amount: Number(v[TEAM_COLS.AMOUNT - 1] || 0),
-    paymentStatus: String(v[TEAM_COLS.PAYMENT_STATUS - 1] || ""),
-    teamStatus: String(v[TEAM_COLS.TEAM_STATUS - 1] || ""),
-    teamId: String(v[TEAM_COLS.TEAM_ID - 1] || ""),
+    paymentReference: String(v[TEAM_COLS.PAYMENT_REFERENCE - 1] || ""),
+    screenshotUrl: String(v[TEAM_COLS.SCREENSHOT_LINK - 1] || ""),
+    paymentStatus: String(v[TEAM_COLS.PAYMENT_VERIFICATION - 1] || ""),
+    teamStatus: String(v[TEAM_COLS.REGISTRATION_STATUS - 1] || ""),
     driveFolderUrl: String(v[TEAM_COLS.DRIVE_FOLDER_URL - 1] || ""),
     screenshotFileId: String(v[TEAM_COLS.SCREENSHOT_FILE_ID - 1] || ""),
     submittedAt: v[TEAM_COLS.SUBMITTED_AT - 1],
@@ -507,7 +636,7 @@ function handleList_(body) {
     var vals = sh.getRange(2, 1, last - 1, TEAM_COLS.TOTAL).getValues();
     for (var i = vals.length - 1; i >= 0; i--) {
       var v = vals[i];
-      if (q && [v[0], v[1], v[2], v[3], v[20], v[21]].join(" ").toLowerCase().indexOf(q) < 0) continue;
+      if (q && [v[0], v[2], v[3], v[4], v[TEAM_COLS.REGISTRATION_STATUS - 1], v[TEAM_COLS.TEAM_ID - 1]].join(" ").toLowerCase().indexOf(q) < 0) continue;
       rows.push(rowToTeam_(v));
     }
   }
@@ -524,13 +653,13 @@ function handleStats_() {
     for (var i = 0; i < vals.length; i++) {
       var id = String(vals[i][0] || "");
       if (/^ANIM-2026-999\d{3}$/.test(id)) continue; // test rows
-      var st = String(vals[i][TEAM_COLS.TEAM_STATUS - 1] || "").toUpperCase();
+      var st = String(vals[i][TEAM_COLS.REGISTRATION_STATUS - 1] || "").toUpperCase();
       if (st === "CONFIRMED") confirmed++;
       else if (st === "REJECTED") rejected++;
       else pending++;
     }
   }
-  var capacity = MAX_TEAMS;
+  var capacity = maxTeams_();
   return ok_({
     ok: true,
     confirmed: confirmed,
@@ -568,7 +697,7 @@ function handleApproveTeam_(body) {
     var parentId = prop_("SUBMISSIONS_FOLDER_ID", "");
     if (!parentId) return err_("Submission folder not configured.");
 
-    var maxTeams = MAX_TEAMS;
+    var maxTeams = maxTeams_();
 
     // Allocate next sequential Team ID from existing rows.
     var last = sh.getLastRow();
@@ -601,10 +730,10 @@ function handleApproveTeam_(body) {
       }
     }
 
-    // Payment Status | Team Status | Team ID | Drive Folder URL
-    sh.getRange(r, TEAM_COLS.PAYMENT_STATUS, 1, 4).setValues([[
-      "PAYMENT_SUCCESS", "CONFIRMED", teamId, folder.getUrl()
-    ]]);
+    sh.getRange(r, TEAM_COLS.TEAM_ID).setValue(teamId);
+    sh.getRange(r, TEAM_COLS.PAYMENT_VERIFICATION).setValue("VERIFIED");
+    sh.getRange(r, TEAM_COLS.REGISTRATION_STATUS).setValue("CONFIRMED");
+    sh.getRange(r, TEAM_COLS.DRIVE_FOLDER_URL).setValue(folder.getUrl());
     sh.getRange(r, TEAM_COLS.CONFIRMED_AT).setValue(new Date());
 
     return ok_({
@@ -636,7 +765,8 @@ function handleRejectTeam_(body) {
     var existingId = sh.getRange(r, TEAM_COLS.TEAM_ID).getValue();
     if (existingId) return err_("Approved teams cannot be rejected.");
 
-    sh.getRange(r, TEAM_COLS.TEAM_STATUS).setValue("REJECTED");
+    sh.getRange(r, TEAM_COLS.PAYMENT_VERIFICATION).setValue("REJECTED");
+    sh.getRange(r, TEAM_COLS.REGISTRATION_STATUS).setValue("REJECTED");
     return ok_({ ok: true, rejected: true, applicationId: id });
   } finally {
     lock.releaseLock();
@@ -683,15 +813,21 @@ function handleSaveAudiencePending_(body) {
     if (!v.viewer) return err_(v.error);
     var viewer = v.viewer;
 
+    var paymentRef = normalizePaymentRef_(body.paymentReference);
+    if (!paymentRef) return err_("Enter a valid UPI payment reference / UTR (6-40 characters).");
+
     if (audienceExists_(viewer.registrationNumber, viewer.email))
       return err_("This registration number or email is already registered for the audience.");
-    if (countAudience_() >= MAX_VIEWERS)
-      return err_("All " + MAX_VIEWERS + " audience seats are booked.");
+    if (countAudience_() >= maxViewers_())
+      return err_("All " + maxViewers_() + " audience seats are booked.");
 
     audienceSheet_().appendRow([
       id, viewer.fullName, viewer.registrationNumber, viewer.branch, viewer.year,
       viewer.email, viewer.phone, Number(body.amount) || 50,
-      "PENDING", "PENDING", String(body.screenshotFileId || ""), new Date(), ""
+      paymentRef,
+      String(body.screenshotUrl || ""),
+      String(body.screenshotFileId || ""),
+      "PENDING", "PENDING", new Date(), ""
     ]);
 
     return ok_({ ok: true, saved: true, audienceId: id });
@@ -710,8 +846,10 @@ function rowToViewer_(v) {
     email: String(v[AUDIENCE_COLS.EMAIL - 1] || ""),
     phone: String(v[AUDIENCE_COLS.PHONE - 1] || ""),
     amount: Number(v[AUDIENCE_COLS.AMOUNT - 1] || 0),
-    paymentStatus: String(v[AUDIENCE_COLS.PAYMENT_STATUS - 1] || ""),
-    audienceStatus: String(v[AUDIENCE_COLS.AUDIENCE_STATUS - 1] || ""),
+    paymentReference: String(v[AUDIENCE_COLS.PAYMENT_REFERENCE - 1] || ""),
+    screenshotUrl: String(v[AUDIENCE_COLS.SCREENSHOT_LINK - 1] || ""),
+    paymentStatus: String(v[AUDIENCE_COLS.PAYMENT_VERIFICATION - 1] || ""),
+    audienceStatus: String(v[AUDIENCE_COLS.REGISTRATION_STATUS - 1] || ""),
     screenshotFileId: String(v[AUDIENCE_COLS.SCREENSHOT_FILE_ID - 1] || ""),
     submittedAt: v[AUDIENCE_COLS.SUBMITTED_AT - 1],
     confirmedAt: v[AUDIENCE_COLS.CONFIRMED_AT - 1]
@@ -740,7 +878,7 @@ function handleListAudience_(body) {
     var vals = sh.getRange(2, 1, last - 1, AUDIENCE_COLS.TOTAL).getValues();
     for (var i = vals.length - 1; i >= 0; i--) {
       var v = vals[i];
-      if (q && [v[0], v[1], v[2], v[5], v[8], v[9]].join(" ").toLowerCase().indexOf(q) < 0) continue;
+      if (q && [v[0], v[1], v[2], v[5], v[AUDIENCE_COLS.PAYMENT_VERIFICATION - 1], v[AUDIENCE_COLS.REGISTRATION_STATUS - 1]].join(" ").toLowerCase().indexOf(q) < 0) continue;
       rows.push(rowToViewer_(v));
     }
   }
@@ -756,7 +894,7 @@ function handleStatsAudience_() {
     for (var i = 0; i < vals.length; i++) {
       var id = String(vals[i][0] || "");
       if (/^AUD-2026-999\d{3}$/.test(id)) continue; // test rows
-      var st = String(vals[i][AUDIENCE_COLS.AUDIENCE_STATUS - 1] || "").toUpperCase();
+      var st = String(vals[i][AUDIENCE_COLS.REGISTRATION_STATUS - 1] || "").toUpperCase();
       if (st === "CONFIRMED") confirmed++;
       else if (st === "REJECTED") rejected++;
       else pending++;
@@ -767,9 +905,9 @@ function handleStatsAudience_() {
     confirmed: confirmed,
     pending: pending,
     rejected: rejected,
-    capacity: MAX_VIEWERS,
+    capacity: maxViewers_(),
     registered: confirmed + pending,
-    seatsLeft: Math.max(0, MAX_VIEWERS - confirmed - pending)
+    seatsLeft: Math.max(0, maxViewers_() - confirmed - pending)
   });
 }
 
@@ -787,7 +925,8 @@ function handleApproveAudience_(body) {
     var viewer = rowToViewer_(row);
     if (viewer.audienceStatus === "REJECTED") return err_("This audience registration was rejected.");
 
-    sh.getRange(r, AUDIENCE_COLS.PAYMENT_STATUS, 1, 2).setValues([["PAYMENT_SUCCESS", "CONFIRMED"]]);
+    sh.getRange(r, AUDIENCE_COLS.PAYMENT_VERIFICATION).setValue("VERIFIED");
+    sh.getRange(r, AUDIENCE_COLS.REGISTRATION_STATUS).setValue("CONFIRMED");
     sh.getRange(r, AUDIENCE_COLS.CONFIRMED_AT).setValue(new Date());
     return ok_({ ok: true, audienceId: id, fullName: viewer.fullName, email: viewer.email, status: "CONFIRMED" });
   } finally {
@@ -805,15 +944,22 @@ function handleRejectAudience_(body) {
     if (r < 0) return err_("Audience registration not found.");
 
     var sh = audienceSheet_();
-    var status = String(sh.getRange(r, AUDIENCE_COLS.AUDIENCE_STATUS).getValue() || "").toUpperCase();
+    var status = String(sh.getRange(r, AUDIENCE_COLS.REGISTRATION_STATUS).getValue() || "").toUpperCase();
     if (status === "CONFIRMED") return err_("Confirmed audience passes cannot be rejected.");
 
-    sh.getRange(r, AUDIENCE_COLS.AUDIENCE_STATUS).setValue("REJECTED");
+    sh.getRange(r, AUDIENCE_COLS.PAYMENT_VERIFICATION).setValue("REJECTED");
+    sh.getRange(r, AUDIENCE_COLS.REGISTRATION_STATUS).setValue("REJECTED");
     return ok_({ ok: true, audienceId: id, rejected: true });
   } finally {
     lock.releaseLock();
   }
 }
+
+// ─── Editor helpers (run manually from the Apps Script editor) ───────────────
+function approveTeam(applicationId) { return handleApproveTeam_({ applicationId: applicationId }); }
+function rejectTeam(applicationId) { return handleRejectTeam_({ applicationId: applicationId }); }
+function approveAudience(audienceId) { return handleApproveAudience_({ audienceId: audienceId }); }
+function rejectAudience(audienceId) { return handleRejectAudience_({ audienceId: audienceId }); }
 
 // ─── Entry point ─────────────────────────────────────────────────────────────
 function doPost(e) {

@@ -19,7 +19,7 @@ import { getLiveTeamCounts } from "./_teams.js";
 import {
   isRegistrationOpen, REGISTRATIONS_CLOSED_MESSAGE, TEAM_SLOTS_FULL_MESSAGE, REGISTRATION_FEE,
 } from "./_config.js";
-import { parseTeam, experienceSummary } from "./_validate.js";
+import { parseTeam, experienceSummary, parsePaymentReference } from "./_validate.js";
 import {
   handleCors, setSecurityHeaders, rateLimit, safeError,
 } from "../_security.js";
@@ -51,6 +51,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // ── 2. Tick confirmation ────────────────────────────────────────────────
     if (body.uploadedConfirmed !== true && body.confirmed !== true)
       return safeError(res, 400, "Please tick “I have uploaded my payment screenshot” to continue.");
+
+    // ── 2b. Payment reference / UTR ─────────────────────────────────────────
+    const ref = parsePaymentReference(body.paymentReference);
+    if (!ref.value) return safeError(res, 400, ref.error || "Enter a valid UPI payment reference / UTR.");
 
     // ── 3. Screenshot ───────────────────────────────────────────────────────
     const shot = (body.screenshot as Record<string, unknown> | undefined) ?? {};
@@ -130,6 +134,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         paymentStatus: "PENDING",
         teamStatus: "PENDING",
         screenshotFileId: fileId,
+        paymentReference: ref.value,
+        screenshotUrl: fileUrl,
       });
     } catch (e) {
       console.error("[animate-submit] GAS savePending failed:", (e as Error).message);

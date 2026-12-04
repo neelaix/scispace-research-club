@@ -84,6 +84,7 @@ const NAME_RE = /^[a-zA-Z\s.'-]{2,80}$/;
 const REG_RE = /^[A-Za-z0-9-]{5,20}$/;
 const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 const PHONE_RE = /^[0-9]{10}$/;
+const PAYMENT_REF_RE = /^[A-Z0-9._-]{6,40}$/i;
 
 function memberErrors(m: MemberDraft, label: string, prefix: string): Record<string, string> {
   const e: Record<string, string> = {};
@@ -258,6 +259,7 @@ export function AnimateRegisterPage() {
   const [leadId, setLeadId] = useState<string | null>(null);
   const [shot, setShot] = useState<File | null>(null);
   const [ticked, setTicked] = useState(false);
+  const [payRef, setPayRef] = useState("");
   const [teamCounts, setTeamCounts] = useState<TeamCounts | null>(null);
 
   // Audience registration state
@@ -267,6 +269,7 @@ export function AnimateRegisterPage() {
   const [viewerFail, setViewerFail] = useState("");
   const [viewerShot, setViewerShot] = useState<File | null>(null);
   const [viewerTicked, setViewerTicked] = useState(false);
+  const [viewerPayRef, setViewerPayRef] = useState("");
   const [viewerCounts, setViewerCounts] = useState<ViewerCounts | null>(null);
 
   const teamOpenStatic = isAnimatorRegistrationOpen();
@@ -408,12 +411,15 @@ export function AnimateRegisterPage() {
     if (!saved) { setPayFail("Save your team details first."); return; }
     if (!shot) { setPayFail("Please upload your payment screenshot."); return; }
     if (!ticked) { setPayFail("Please tick “I have uploaded my payment screenshot” to continue."); return; }
+    const ref = payRef.trim().toUpperCase();
+    if (!PAYMENT_REF_RE.test(ref)) { setPayFail("Enter a valid UPI payment reference / UTR (6–40 characters)."); return; }
 
     setPayBusy(true);
     try {
       const dataBase64 = await fileToBase64(shot);
       const data = await postJson("/api/animate/submit", {
         team: teamPayload(team),
+        paymentReference: ref,
         uploadedConfirmed: true,
         screenshot: { fileName: shot.name, mimeType: shot.type, dataBase64 },
       });
@@ -451,12 +457,15 @@ export function AnimateRegisterPage() {
     }
     if (!viewerShot) { setViewerFail("Please upload your payment screenshot."); return; }
     if (!viewerTicked) { setViewerFail("Please tick “I have uploaded my payment screenshot” to continue."); return; }
+    const ref = viewerPayRef.trim().toUpperCase();
+    if (!PAYMENT_REF_RE.test(ref)) { setViewerFail("Enter a valid UPI payment reference / UTR (6–40 characters)."); return; }
 
     setViewerBusy(true);
     try {
       const dataBase64 = await fileToBase64(viewerShot);
       const data = await postJson("/api/animate/audience-submit", {
         viewer: viewerPayload(viewer),
+        paymentReference: ref,
         uploadedConfirmed: true,
         screenshot: { fileName: viewerShot.name, mimeType: viewerShot.type, dataBase64 },
       });
@@ -719,6 +728,20 @@ export function AnimateRegisterPage() {
                     <ScreenshotPicker id="screenshot" shot={shot} disabled={!teamOpen || payBusy} onPick={pickTeamShot} />
                   </div>
 
+                  <div className="mt-4">
+                    <label htmlFor="payRef" className="animate-label">UPI Payment Reference / UTR</label>
+                    <input
+                      id="payRef"
+                      value={payRef}
+                      onChange={(e) => { setPayRef(e.target.value.toUpperCase()); if (payFail) setPayFail(""); }}
+                      disabled={!teamOpen || payBusy}
+                      className="animate-input font-mono"
+                      placeholder="e.g. 4312XXXXXXXX or UPI transaction ID"
+                      autoComplete="off"
+                    />
+                    <p className="mt-1 text-xs text-white/45">Found in your UPI app under the payment details.</p>
+                  </div>
+
                   <label className={`mt-3 flex cursor-pointer items-start gap-2.5 text-sm ${!teamOpen ? "cursor-not-allowed opacity-50" : "text-white/75"}`}>
                     <input type="checkbox" checked={ticked} disabled={!teamOpen || payBusy} onChange={(e) => setTicked(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-violet-300" />
                     <span>I have uploaded my payment screenshot and confirm the team details are correct</span>
@@ -845,6 +868,20 @@ export function AnimateRegisterPage() {
 
                 <div className="mt-4">
                   <ScreenshotPicker id="vScreenshot" shot={viewerShot} disabled={!viewerOpen || viewerBusy} onPick={pickViewerShot} />
+                </div>
+
+                <div className="mt-4">
+                  <label htmlFor="vPayRef" className="animate-label">UPI Payment Reference / UTR</label>
+                  <input
+                    id="vPayRef"
+                    value={viewerPayRef}
+                    onChange={(e) => { setViewerPayRef(e.target.value.toUpperCase()); if (viewerFail) setViewerFail(""); }}
+                    disabled={!viewerOpen || viewerBusy}
+                    className="animate-input font-mono"
+                    placeholder="e.g. 4312XXXXXXXX or UPI transaction ID"
+                    autoComplete="off"
+                  />
+                  <p className="mt-1 text-xs text-white/45">Found in your UPI app under the payment details.</p>
                 </div>
 
                 <label className={`mt-3 flex cursor-pointer items-start gap-2.5 text-sm ${!viewerOpen ? "cursor-not-allowed opacity-50" : "text-white/75"}`}>
