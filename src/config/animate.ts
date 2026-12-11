@@ -29,7 +29,7 @@ export const ANIMATE = {
   // Schedule — update these placeholders when the challenge dates are fixed.
   EVENT_DATE: "December 12, 2026",
   EVENT_TIME: "10:00 AM – 1:00 PM",
-  EVENT_VENUE: "VIT-AP University · Online submission",
+  EVENT_VENUE: "AB2 - Auditorium, VIT-AP University",
 
   TEAM_SIZE_MIN: 3,
   TEAM_SIZE_MAX: 4,
@@ -73,7 +73,7 @@ export const ANIMATE = {
   EVENT_PATH: "/animate",
   LOGO_PATH: "/scispace-logo.jpg",
   // Optional poster; the hero falls back to CSS artwork when empty/missing.
-  POSTER_PATH: "",
+  POSTER_PATH: "/animate-poster.png",
 
   DESCRIPTION:
     "Animate & Dominate 2026 is SciSpace Research Club's 3rd event — a 1-day animation challenge built around the theme HUMANITY MEETS AI. Teams of 3–4 VIT-AP students create an original animated film (maximum 10 minutes) exploring how humanity and artificial intelligence meet: creativity, ethics, coexistence, dependence and hope. Only 15 teams can compete for a prize pool that will be announced at the event.",

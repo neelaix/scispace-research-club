@@ -126,7 +126,7 @@ export function AnimatePage() {
 
               <p className="mt-5 font-display text-5xl font-extrabold leading-none tracking-tight sm:text-6xl md:text-7xl">
                 <span
-                  className="select-none bg-gradient-to-r from-amber-200 via-fuchsia-200 to-violet-200 bg-clip-text text-transparent blur-[10px] drop-shadow-[0_0_28px_rgba(245,158,11,0.35)]"
+                  className="select-none bg-gradient-to-r from-amber-200 via-fuchsia-200 to-violet-200 bg-clip-text text-transparent blur-[22px] drop-shadow-[0_0_28px_rgba(245,158,11,0.35)]"
                   title="Prize pool will be announced at the event"
                   aria-label="Prize pool will be announced at the event"
                 >
@@ -170,7 +170,7 @@ export function AnimatePage() {
                         </p>
                         <p className="mt-1 font-display text-4xl font-extrabold">
                           <span
-                            className="select-none blur-[6px]"
+                            className="select-none blur-[14px]"
                             title="Prize will be announced at the event"
                             aria-label="Prize will be announced at the event"
                           >
@@ -196,7 +196,7 @@ export function AnimatePage() {
                   <span className="text-sm font-semibold text-white/70">{prize.label}</span>
                   <span className="font-display text-lg font-bold text-violet-100 transition group-hover:text-amber-200">
                     <span
-                      className="select-none blur-[5px]"
+                      className="select-none blur-[18px]"
                       title="Prize will be announced at the event"
                       aria-label="Prize will be announced at the event"
                     >
@@ -212,7 +212,7 @@ export function AnimatePage() {
                 <Trophy className="h-4 w-4 text-amber-300" />
                 Total prize pool{" "}
                 <span
-                  className="select-none font-bold text-amber-200 blur-[5px]"
+                  className="select-none font-bold text-amber-200 blur-[18px]"
                   title="Prize pool will be announced at the event"
                   aria-label="Prize pool will be announced at the event"
                 >
@@ -245,49 +245,60 @@ export function AnimatePage() {
               <div className="grid content-start gap-5 lg:sticky lg:top-24">
                 <Reveal delay={0.1}>
                   <figure className="animate-glass overflow-hidden p-4">
-                    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a0518] p-6 sm:p-8">
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 opacity-[0.07]"
-                        style={{
-                          backgroundImage:
-                            "linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px)",
-                          backgroundSize: "44px 44px",
-                        }}
-                      />
-                      <motion.div
-                        initial={{ scale: 0.85, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative aspect-[4/5] flex flex-col items-center justify-center gap-4 text-center"
-                      >
-                        <span className="grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-violet-400/30 to-fuchsia-400/10 ring-1 ring-violet-300/30">
-                          <Film className="h-10 w-10 text-violet-200" aria-hidden="true" />
-                        </span>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-violet-200/80">
-                          SciSpace Research Club · Episode 03
-                        </p>
-                        <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-                          HUMANITY
-                          <br />
-                          <span className="bg-gradient-to-r from-violet-200 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
-                            MEETS AI
-                          </span>
-                        </h2>
-                        <p className="max-w-[15rem] text-sm leading-relaxed text-white/60">
-                          A 1-day animation challenge for the storytellers of VIT-AP.
-                        </p>
-                        <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200">
-                          <Trophy className="h-4 w-4" />{" "}
-                          <span
-                            className="select-none blur-[5px]"
-                            title="Prize pool will be announced at the event"
-                            aria-label="Prize pool will be announced at the event"
+                    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a0518]">
+                      {ANIMATE.POSTER_PATH ? (
+                        <img
+                          src={ANIMATE.POSTER_PATH}
+                          alt="Animate & Dominate 2026 official poster by SciSpace Research Club, VIT-AP University"
+                          className="block w-full object-contain"
+                          loading="eager"
+                        />
+                      ) : (
+                        <div className="p-6 sm:p-8">
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+                            style={{
+                              backgroundImage:
+                                "linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px)",
+                              backgroundSize: "44px 44px",
+                            }}
+                          />
+                          <motion.div
+                            initial={{ scale: 0.85, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                            className="relative aspect-[4/5] flex flex-col items-center justify-center gap-4 text-center"
                           >
-                            ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")} prize pool
-                          </span>
-                        </span>
-                      </motion.div>
+                            <span className="grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-violet-400/30 to-fuchsia-400/10 ring-1 ring-violet-300/30">
+                              <Film className="h-10 w-10 text-violet-200" aria-hidden="true" />
+                            </span>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-violet-200/80">
+                              SciSpace Research Club · Episode 03
+                            </p>
+                            <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+                              HUMANITY
+                              <br />
+                              <span className="bg-gradient-to-r from-violet-200 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
+                                MEETS AI
+                              </span>
+                            </h2>
+                            <p className="max-w-[15rem] text-sm leading-relaxed text-white/60">
+                              A 1-day animation challenge for the storytellers of VIT-AP.
+                            </p>
+                            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200">
+                              <Trophy className="h-4 w-4" />{" "}
+                              <span
+                                className="select-none blur-[18px]"
+                                title="Prize pool will be announced at the event"
+                                aria-label="Prize pool will be announced at the event"
+                              >
+                                ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")} prize pool
+                              </span>
+                            </span>
+                          </motion.div>
+                        </div>
+                      )}
                     </div>
                     <figcaption className="flex items-center justify-center gap-2 px-2 pb-2 pt-3 text-xs tracking-wide text-white/55">
                       <BadgeCheck className="h-4 w-4 text-violet-300" /> Official Animate &amp; Dominate 2026 artwork
@@ -399,7 +410,7 @@ export function AnimatePage() {
                       <c.icon className="h-4 w-4 text-violet-300" aria-hidden="true" />{" "}
                       {c.blur ? (
                         <span
-                          className="select-none blur-[5px]"
+                          className="select-none blur-[18px]"
                           title="Prize pool will be announced at the event"
                           aria-label="Prize pool will be announced at the event"
                         >

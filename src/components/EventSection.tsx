@@ -108,13 +108,13 @@ export function EventSection() {
                   <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/65">
                     <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-brand-blue" /> {ANIMATE.TEAM_SIZE_MIN}–{ANIMATE.TEAM_SIZE_MAX} students</span>
                     <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-brand-blue" /> {ANIMATE.CHALLENGE_DAYS}-day challenge</span>
-                    <span className="inline-flex items-center gap-1.5" title="Prize pool will be announced at the event"><IndianRupee className="h-4 w-4 text-brand-blue" /> <span className="select-none blur-[4px]" aria-label="Prize pool will be announced at the event">₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}</span> prize pool</span>
+                    <span className="inline-flex items-center gap-1.5" title="Prize pool will be announced at the event"><IndianRupee className="h-4 w-4 text-brand-blue" /> <span className="select-none blur-[10px]" aria-label="Prize pool will be announced at the event">₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}</span> prize pool</span>
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col">
-                  <a href={animate.registerUrl ?? ANIMATE.TEAM_FORM_URL} target="_blank" rel="noopener noreferrer" className="btn-accent px-6 py-3 text-sm justify-center">
+                  <Link to={animate.registerUrl ?? "/animate"} className="btn-accent px-6 py-3 text-sm justify-center">
                     Register a Team <ArrowRight className="h-4 w-4" />
-                  </a>
+                  </Link>
                   <Link to={animate.detailPath ?? "/animate"} className="btn border border-white/15 bg-white/5 px-6 py-3 text-sm text-white backdrop-blur transition-colors hover:border-brand-blue/60 hover:text-brand-blue justify-center">
                     View Event
                   </Link>
