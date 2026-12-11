@@ -21,19 +21,19 @@ export const ANIMATE = {
   EVENT_NUMBER: 3,
   EPISODE: "Episode 03",
   TAGLINE: "HUMANITY MEETS AI",
-  SUBTITLE: "A 7-Day Animation Challenge by SciSpace Research Club",
+  SUBTITLE: "A 1-Day Animation Challenge by SciSpace Research Club",
   ORGANIZER: "SciSpace Research Club",
   INSTITUTION: "VIT-AP University",
   COORDINATORS: ["Manda Neelaksh", "Mithinti Ramani"] as const,
 
   // Schedule — update these placeholders when the challenge dates are fixed.
-  EVENT_DATE: "7-Day Challenge · Dates to be announced",
-  EVENT_TIME: "Submission window opens after team approval",
+  EVENT_DATE: "December 12, 2026",
+  EVENT_TIME: "10:00 AM – 1:00 PM",
   EVENT_VENUE: "VIT-AP University · Online submission",
 
   TEAM_SIZE_MIN: 3,
   TEAM_SIZE_MAX: 4,
-  CHALLENGE_DAYS: 7,
+  CHALLENGE_DAYS: 1,
   MAX_VIDEO_MINUTES: 10,
   MAX_TEAMS: 15,
   MAX_VIEWERS: 600,
@@ -76,7 +76,7 @@ export const ANIMATE = {
   POSTER_PATH: "",
 
   DESCRIPTION:
-    "Animate & Dominate 2026 is SciSpace Research Club's 3rd event — a 7-day animation challenge built around the theme HUMANITY MEETS AI. Teams of 3–4 VIT-AP students create an original animated film (maximum 10 minutes) exploring how humanity and artificial intelligence meet: creativity, ethics, coexistence, dependence and hope. Only 15 teams can compete for a ₹10,000 prize pool.",
+    "Animate & Dominate 2026 is SciSpace Research Club's 3rd event — a 1-day animation challenge built around the theme HUMANITY MEETS AI. Teams of 3–4 VIT-AP students create an original animated film (maximum 10 minutes) exploring how humanity and artificial intelligence meet: creativity, ethics, coexistence, dependence and hope. Only 15 teams can compete for a prize pool that will be announced at the event.",
   AUDIENCE_DESCRIPTION:
     "Join the Animate & Dominate 2026 audience to watch the final films, vote for your favourites and attend the showcase. Audience passes are limited to 600 viewers and confirmed after payment verification.",
   THEMES: [
@@ -128,7 +128,7 @@ export const ANIMATE = {
 
   RULES: [
     "Teams must have 3–4 currently enrolled VIT-AP students.",
-    "The challenge runs for 7 days from the official start date.",
+    "The challenge runs for 1 day from the official start date.",
     "The final animation video must be 10 minutes or shorter.",
     "Submit the final MP4, a synopsis and credits to your team's Google Drive folder.",
     "All animation styles are welcome — 2D, 3D, stop-motion, motion graphics or a mix.",

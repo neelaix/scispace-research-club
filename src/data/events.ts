@@ -31,7 +31,7 @@ export const upcomingEvents: ClubEvent[] = [
     title: "ANIMATE & DOMINATE 2026",
     tags: ["Animation", "AI", "Storytelling", "Humanity Meets AI"],
     description:
-      "Animate & Dominate 2026 — our 3rd event and a 7-day animation challenge themed HUMANITY MEETS AI. Teams of 3–4 VIT-AP students create an original animation film of up to 10 minutes. Only 15 teams compete for a ₹10,000 prize pool. Animator registration is open now — audience registration is open now.",
+      "Animate & Dominate 2026 — our 3rd event and a 1-day animation challenge themed HUMANITY MEETS AI. Teams of 3–4 VIT-AP students create an original animation film of up to 10 minutes. Only 15 teams compete for a prize pool to be announced at the event. Animator registration is open now — audience registration is open now.",
     status: "upcoming",
     badge: "Animator Registration Open",
     registerUrl: "https://forms.gle/9XorGcYzvQoGWZ6T9",

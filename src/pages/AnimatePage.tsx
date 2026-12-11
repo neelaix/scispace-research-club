@@ -76,17 +76,17 @@ export function AnimatePage() {
   const viewerLive = audienceOpen && !viewerFull;
 
   const chips = [
-    { icon: Users, label: `${ANIMATE.TEAM_SIZE_MIN}–${ANIMATE.TEAM_SIZE_MAX} students` },
-    { icon: CalendarDays, label: `${ANIMATE.CHALLENGE_DAYS}-day challenge` },
-    { icon: Clock, label: `≤ ${ANIMATE.MAX_VIDEO_MINUTES} min video` },
-    { icon: Users, label: `${ANIMATE.MAX_TEAMS} teams only` },
-    { icon: IndianRupee, label: `₹${ANIMATE.PRIZE_POOL.toLocaleString("en-IN")} prize pool` },
+    { icon: Users, label: `${ANIMATE.TEAM_SIZE_MIN}–${ANIMATE.TEAM_SIZE_MAX} students`, blur: false },
+    { icon: CalendarDays, label: `${ANIMATE.CHALLENGE_DAYS}-day challenge`, blur: false },
+    { icon: Clock, label: `≤ ${ANIMATE.MAX_VIDEO_MINUTES} min video`, blur: false },
+    { icon: Users, label: `${ANIMATE.MAX_TEAMS} teams only`, blur: false },
+    { icon: IndianRupee, label: `₹${ANIMATE.PRIZE_POOL.toLocaleString("en-IN")} prize pool`, blur: true },
   ];
 
   return (
     <Layout>
       <div className="animate">
-        {/* PRIZE POOL — ₹10,000 (first thing visitors see) */}
+        {/* PRIZE POOL — blurred until announced at the event */}
         <section className="relative overflow-hidden bg-gradient-to-b from-[#0a0518] via-[#0b061e] to-[#07040f] text-white">
           <div
             aria-hidden="true"
@@ -125,7 +125,11 @@ export function AnimatePage() {
               </div>
 
               <p className="mt-5 font-display text-5xl font-extrabold leading-none tracking-tight sm:text-6xl md:text-7xl">
-                <span className="bg-gradient-to-r from-amber-200 via-fuchsia-200 to-violet-200 bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(245,158,11,0.35)]">
+                <span
+                  className="select-none bg-gradient-to-r from-amber-200 via-fuchsia-200 to-violet-200 bg-clip-text text-transparent blur-[10px] drop-shadow-[0_0_28px_rgba(245,158,11,0.35)]"
+                  title="Prize pool will be announced at the event"
+                  aria-label="Prize pool will be announced at the event"
+                >
                   ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}
                 </span>
               </p>
@@ -165,7 +169,13 @@ export function AnimatePage() {
                           {prize.label}
                         </p>
                         <p className="mt-1 font-display text-4xl font-extrabold">
-                          ₹{prize.amount.toLocaleString("en-IN")}
+                          <span
+                            className="select-none blur-[6px]"
+                            title="Prize will be announced at the event"
+                            aria-label="Prize will be announced at the event"
+                          >
+                            ₹{prize.amount.toLocaleString("en-IN")}
+                          </span>
                         </p>
                         <span className={`mt-4 inline-block h-1 w-16 rounded-full bg-gradient-to-r ${accents.bar}`} />
                       </div>
@@ -185,7 +195,13 @@ export function AnimatePage() {
                 >
                   <span className="text-sm font-semibold text-white/70">{prize.label}</span>
                   <span className="font-display text-lg font-bold text-violet-100 transition group-hover:text-amber-200">
-                    ₹{prize.amount.toLocaleString("en-IN")}
+                    <span
+                      className="select-none blur-[5px]"
+                      title="Prize will be announced at the event"
+                      aria-label="Prize will be announced at the event"
+                    >
+                      ₹{prize.amount.toLocaleString("en-IN")}
+                    </span>
                   </span>
                 </motion.div>
               ))}
@@ -195,8 +211,14 @@ export function AnimatePage() {
               <div className="mx-auto mt-8 flex w-fit items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-5 py-2 text-center text-xs text-white/70">
                 <Trophy className="h-4 w-4 text-amber-300" />
                 Total prize pool{" "}
-                <span className="font-bold text-amber-200">₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}</span>{" "}
-                · distributed across the top seven teams.
+                <span
+                  className="select-none font-bold text-amber-200 blur-[5px]"
+                  title="Prize pool will be announced at the event"
+                  aria-label="Prize pool will be announced at the event"
+                >
+                  ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")}
+                </span>{" "}
+                · announced at the event · distributed across the top seven teams.
               </div>
             </Reveal>
           </div>
@@ -253,10 +275,17 @@ export function AnimatePage() {
                           </span>
                         </h2>
                         <p className="max-w-[15rem] text-sm leading-relaxed text-white/60">
-                          A 7-day animation challenge for the storytellers of VIT-AP.
+                          A 1-day animation challenge for the storytellers of VIT-AP.
                         </p>
                         <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200">
-                          <Trophy className="h-4 w-4" /> ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")} prize pool
+                          <Trophy className="h-4 w-4" />{" "}
+                          <span
+                            className="select-none blur-[5px]"
+                            title="Prize pool will be announced at the event"
+                            aria-label="Prize pool will be announced at the event"
+                          >
+                            ₹{ANIMATE.PRIZE_POOL.toLocaleString("en-IN")} prize pool
+                          </span>
                         </span>
                       </motion.div>
                     </div>
@@ -367,7 +396,18 @@ export function AnimatePage() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   {chips.map((c) => (
                     <span key={c.label} className="animate-chip">
-                      <c.icon className="h-4 w-4 text-violet-300" aria-hidden="true" /> {c.label}
+                      <c.icon className="h-4 w-4 text-violet-300" aria-hidden="true" />{" "}
+                      {c.blur ? (
+                        <span
+                          className="select-none blur-[5px]"
+                          title="Prize pool will be announced at the event"
+                          aria-label="Prize pool will be announced at the event"
+                        >
+                          {c.label}
+                        </span>
+                      ) : (
+                        c.label
+                      )}
                     </span>
                   ))}
                 </div>
@@ -400,6 +440,8 @@ export function AnimatePage() {
                   <dl className="mt-4 grid gap-2.5 text-sm">
                     {[
                       { icon: Wand2, t: "Theme", v: "HUMANITY MEETS AI" },
+                      { icon: CalendarDays, t: "Date", v: ANIMATE.EVENT_DATE },
+                      { icon: Clock, t: "Time", v: ANIMATE.EVENT_TIME },
                       { icon: Users, t: "Team size", v: `${ANIMATE.TEAM_SIZE_MIN}–${ANIMATE.TEAM_SIZE_MAX} VIT-AP students` },
                       { icon: Clock, t: "Video length", v: `Maximum ${ANIMATE.MAX_VIDEO_MINUTES} minutes` },
                       { icon: Sparkles, t: "Participation", v: "Team registration · limited to 15 teams" },
