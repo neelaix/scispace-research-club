@@ -45,6 +45,10 @@ export const ANIMATE = {
   VIEWER_FEE: 50,
   CURRENCY: "INR",
 
+  // External Google Forms used for registration.
+  TEAM_FORM_URL: "https://forms.gle/9XorGcYzvQoGWZ6T9",
+  AUDIENCE_FORM_URL: "https://forms.gle/vDEe1HhuSKJDqJsJA",
+
   // Manual UPI collection — configurable.
   UPI_ID: "mandaneelaksh7m@okicici",
   UPI_PAYEE: "Manda Neelaksh",

@@ -414,7 +414,7 @@ export function AnimatePage() {
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
                     <button
                       type="button"
-                      onClick={() => navigate(`${ANIMATE.EVENT_PATH}/register`)}
+                      onClick={() => window.open(ANIMATE.TEAM_FORM_URL, "_blank", "noopener,noreferrer")}
                       className="animate-btn-primary group w-full"
                     >
                       ANIMATOR REGISTRATION — {registrationLive ? "OPEN" : "SOON"}
@@ -422,7 +422,7 @@ export function AnimatePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigate(`${ANIMATE.EVENT_PATH}/register`)}
+                      onClick={() => window.open(ANIMATE.AUDIENCE_FORM_URL, "_blank", "noopener,noreferrer")}
                       className="animate-btn-warm group mt-5 w-full"
                     >
                       AUDIENCE REGISTRATION — {viewerLive ? "OPEN" : "SOON"}

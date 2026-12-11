@@ -112,9 +112,9 @@ export function EventSection() {
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col">
-                  <Link to={animate.registerUrl ?? "/animate/register"} className="btn-accent px-6 py-3 text-sm justify-center">
+                  <a href={animate.registerUrl ?? ANIMATE.TEAM_FORM_URL} target="_blank" rel="noopener noreferrer" className="btn-accent px-6 py-3 text-sm justify-center">
                     Register a Team <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  </a>
                   <Link to={animate.detailPath ?? "/animate"} className="btn border border-white/15 bg-white/5 px-6 py-3 text-sm text-white backdrop-blur transition-colors hover:border-brand-blue/60 hover:text-brand-blue justify-center">
                     View Event
                   </Link>
